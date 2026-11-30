@@ -249,6 +249,7 @@
 .tag-hanbok { background: linear-gradient(135deg, blue, yellow, red); border: 1px solid white; font-weight:900; color: black; text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff; }
 
 .tag-bike { background-color: #FFEB33; border: 1px solid white; font-weight:900; color: black; }
+.tag-jam { background-color: #FF4081; border: 1px solid white; font-weight:900; color: white; }
 
 .tag-bike { background-color: #FFEB33; border: 1px solid white; font-weight:900; color: black; }
 
@@ -616,17 +617,18 @@
 
 
 
-#entryScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f0f2f5; z-index: 9998; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; overflow-y: auto; }
+#entryScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f0f2f5; z-index: 9998; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; overflow-y: auto; }
 
-#roomSelectScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f0f2f5; z-index: 9998; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 20px; overflow-y: auto; padding-top: 80px; padding-bottom: 60px; box-sizing: border-box; }
+#roomSelectScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f0f2f5; z-index: 9998; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; overflow-y: auto; padding: 20px; box-sizing: border-box; }
 
-.big-btn { width: 80%; max-width: 300px; padding: 30px; font-size: 32px; font-weight: 900; border: none; border-radius: 15px; cursor: pointer; color: white; box-shadow: 0 8px 15px rgba(0,0,0,0.2); transition: transform 0.1s; }
+.big-btn { width: 90%; max-width: 350px; padding: 16px; font-size: 20px; font-weight: 900; border: none; border-radius: 10px; cursor: pointer; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: transform 0.1s; display: flex; align-items: center; justify-content: center; letter-spacing: 1px; }
 .big-btn:active { transform: scale(0.95); }
 .btn-general { background: linear-gradient(135deg, #4CAF50, #2E7D32); }
-.btn-ski { background: linear-gradient(135deg, #2196F3, #1565C0); }
+.btn-ski { background: linear-gradient(135deg, #2196F3, #1565C0); box-shadow: 0 4px 10px rgba(33,150,243,0.3); }
 
-.room-grid { display: flex; flex-direction: column; gap: 12px; width: 90%; max-width: 400px; margin-top: 20px;}
-.room-btn { width: 100%; padding: 20px; font-size: 32px; font-weight: 900; border: none; border-radius: 12px; color: #333; box-shadow: 0 4px 6px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.1s; border: 1px solid rgba(0,0,0,0.1); }
+.room-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 90%; max-width: 350px; margin-top: 10px;}
+.room-btn { width: 100%; padding: 18px; font-size: 24px; font-weight: 900; border: none; border-radius: 10px; color: #333; box-shadow: 0 3px 6px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.1s; border: 1px solid rgba(0,0,0,0.05); }
+
 .room-btn:active { transform: scale(0.95); }
 .room-btn:nth-child(1) { background-color: #ffcdd2; } /* A: 파스텔 레드 */
 .room-btn:nth-child(2) { background-color: #ffe0b2; } /* B: 파스텔 오렌지 */
@@ -642,7 +644,8 @@
 
 #floatingBackBtn:active { transform: scale(0.95); }
 
-#resetPwBtn { margin-top: 30px; padding: 10px 20px; background: #757575; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+#resetPwBtn { margin-top: 15px; padding: 12px 24px; background: #90a4ae; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
 .bus-grid { position: relative; }
 #railbikePanel { background: #e0f7fa; border: 2px solid #00bcd4; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: none; }
 .rb-header { font-size: 16px; font-weight: 900; color: #00838f; margin-bottom: 8px; text-align: center; }
@@ -691,23 +694,24 @@
 <button id="floatingBackBtn" onclick="goBack()">⬅️<br>뒤로</button>
 
 <div id="entryScreen">
-    <div id="calendarHeader" style="font-size:24px; font-weight:900; margin-bottom:10px; color:#333; display:flex; justify-content:space-between; width:90%; max-width:350px; align-items:center;"></div>
+    <div id="calendarHeader" style="font-size:20px; font-weight:900; margin-bottom:5px; color:#333; display:flex; justify-content:space-between; width:90%; max-width:350px; align-items:center;"></div>
     
-    <div style="display:flex; gap:10px; margin-bottom:15px; width:90%; max-width:350px;">
-        <button class="big-btn btn-general" style="padding:10px; font-size:16px; flex:1;" onclick="goToQuickDate(-1)">어제</button>
-        <button class="big-btn btn-general" style="padding:10px; font-size:16px; flex:1.2; background:linear-gradient(135deg, #e65100, #ef6c00);" onclick="goToQuickDate(0)">오늘</button>
-        <button class="big-btn btn-general" style="padding:10px; font-size:16px; flex:1;" onclick="goToQuickDate(1)">내일</button>
+    <div style="display:flex; gap:8px; margin-bottom:10px; width:90%; max-width:350px;">
+        <button class="big-btn btn-general" style="padding:8px; font-size:14px; flex:1; border-radius: 8px;" onclick="goToQuickDate(-1)">어제</button>
+        <button class="big-btn btn-general" style="padding:8px; font-size:14px; flex:1.2; background:linear-gradient(135deg, #e65100, #ef6c00); border-radius: 8px;" onclick="goToQuickDate(0)">오늘</button>
+        <button class="big-btn btn-general" style="padding:8px; font-size:14px; flex:1; border-radius: 8px;" onclick="goToQuickDate(1)">내일</button>
     </div>
     
-    <div id="calendarGrid" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; width:90%; max-width:350px; margin-bottom:20px;"></div>
+    <div id="calendarGrid" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; width:90%; max-width:350px; margin-bottom:10px;"></div>
     
-    <button class="big-btn btn-ski" style="margin-top: 10px;" onclick="checkSkiAuth()">스키투어</button>
+    <button class="big-btn btn-ski" style="margin-top: 5px;" onclick="checkSkiAuth()">❄️ 스키투어 시작</button>
 </div>
 
 
 
+
 <div id="roomSelectScreen" style="display:none;">
-    <div style="font-size: 24px; font-weight: 900; color: #333; margin-bottom: 10px;">스키투어 그룹 선택</div>
+    <div style="font-size: 20px; font-weight: 900; color: #1a237e; margin-bottom: 5px; padding: 10px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #e0e4e8; width: 90%; max-width: 350px; text-align: center;">❄️ 스키투어 그룹 선택</div>
     <div class="room-grid">
         <button class="room-btn" onclick="enterRoom('A')">A</button>
         <button class="room-btn" onclick="enterRoom('B')">B</button>
@@ -718,8 +722,9 @@
         <button class="room-btn" onclick="enterRoom('G')">G</button>
         <button class="room-btn" onclick="enterRoom('H')">H</button>
     </div>
-    <button id="resetPwBtn" onclick="resetPassword()">비밀번호 초기화</button>
+    <button id="resetPwBtn" onclick="resetPassword()">🔒 비밀번호 초기화</button>
 </div>
+
 
 <div id="mainAppScreen" style="display:none;">
 
@@ -750,9 +755,6 @@
   .v11-section-desc { font-size: 13px; color: #555; margin-bottom: 4px; line-height: 1.1; font-weight: 500; }
   
   .v11-btn-group { display: flex; gap: 4px; width: 100%; }
-  /* 6번 카드: 제목 줄 오른쪽에 YYMMDD 입력, 그 아래 버튼 두 개를 나란히 */
-  .v11-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .v11-card-head .v11-section-label { margin-bottom: 0; }
   
   /* 모든 입력창 및 버튼 높이 38px로 통일 */
   .v11-ui-element { height: 38px !important; border-radius: 6px !important; font-size: 14px !important; box-sizing: border-box !important; }
@@ -779,7 +781,17 @@
 <div class="v11-title" id="mainRoomTitle" style="font-size: 36px; padding: 15px; letter-spacing: 2px;">일반투어</div>
 
 <div class="v11-card">
+  <span class="v11-section-label">1. 연락처 저장 & 메일 발송</span>
+  <div class="v11-btn-group" style="margin-top: 5px; gap: 4px;">
+      <input type="text" id="vcardDate" class="v11-ui-element" style="width:80px; text-align:center;" placeholder="YYMMDD" onchange="checkDateChange()">
+      <button class="btn-vcard v11-ui-element" style="flex:1.2; border:none;" onclick="downloadVCard()">📞 연락처 저장(.vcf)</button>
+      <button class="btn-run v11-ui-element" style="background: #4fc3f7; color: white; border:none; flex:1.2;" onclick="sendBulkEmail()">📧 메일 일괄 발송</button>
+  </div>
+</div>
+
+<div class="v11-card">
   <span class="v11-section-label">2. 출발시간 및 버스번호 설정</span>
+
 
   <div class="time-setting-panel">
     <div class="time-input-group"><label>홍대</label><input type="text" id="timeHongdae" class="v11-ui-element" style="width:100%;" value="06:40" onchange="updateTimeSequence('H')"></div>
@@ -834,19 +846,11 @@
   <div class="status" id="paxInfo" style="text-align:center; font-weight: 800; margin-top:2px; font-size: 10px; color:#1a237e;">준비됨</div>
 </div>
 
-<div class="v11-card">
-  <div class="v11-card-head">
-    <span class="v11-section-label">6. 연락처 저장</span>
-    <input type="text" id="vcardDate" class="v11-ui-element" style="width:80px;" placeholder="YYMMDD" onchange="checkDateChange()">
-  </div>
-  <div class="v11-btn-group" style="margin-top:4px; flex-wrap:wrap;">
-      <button class="btn-vcard v11-ui-element" style="flex:1 1 150px; min-width:0; border:none;" onclick="downloadVCard()">📞 연락처 저장(.vcf)</button>
-      <button class="btn-run v11-ui-element" style="background: #4fc3f7; color: white; border:none; flex:1 1 150px; min-width:0;" onclick="sendBulkEmail()">📧 메일 일괄 발송</button>
-  </div>
-</div>
+<!-- 6번 연락처 저장 영역 상단으로 이동됨 -->
 
 <div class="v11-card">
   <span class="v11-section-label">7. 현장 추가 및 삭제</span>
+
   <div class="manual-control-panel" style="margin-top: 5px;">
       <input type="text" id="manualGroupNum" class="manual-input v11-ui-element" placeholder="그룹번호 입력">
       <button class="btn-manual btn-add v11-ui-element" onclick="manualAddGroup()">+</button>
@@ -955,6 +959,7 @@
 
     <div id="msgList"></div>
 </div>
+
 
 
 
@@ -1072,7 +1077,9 @@
         <div style="background: #f5f5f5; padding: 12px; border-radius: 8px; font-size: 13px; line-height: 2.2; border: 1px solid #e0e0e0;">
             <span class="day-tag tag-zip">Z</span> 짚라인 &nbsp;
             <span class="day-tag tag-hanbok">한</span> 한복체험 &nbsp;
-            <span class="day-tag tag-bike">지</span> 지정바이크 &nbsp;<br>
+            <span class="day-tag tag-bike">지</span> 지정바이크 &nbsp;
+            <span class="day-tag tag-jam">쨈</span> 딸기잼체험 &nbsp;<br>
+
             <span class="day-tag tag-d1">D1</span> 1일차 &nbsp;
             <span class="day-tag tag-d2">D2</span> 2일차 &nbsp;
             <span class="day-tag tag-d3">D3</span> 3일차 &nbsp;<br>
@@ -1159,7 +1166,7 @@ const CONFIG = {
   'EE':'에스토니아','LV':'라트비아','LT':'리투아니아','SK':'슬로바키아','SI':'슬로베니아',
   'RU':'러시아','UA':'우크라이나',
 
-  'SG':'싱가포르','MY':'말레이시아','TH':'태국','VN':'베트남','PH':'필리핀','ID':'인도네시아',
+    'SG':'싱가포르','MY':'말레이시아','TH':'태국','VN':'베트남','PH':'필리핀','ID':'인도네',
   'BN':'브루나이','KH':'캄보디아','LA':'라오스','MM':'미얀마','MN':'몽골',
 
   'IN':'인도','PK':'파키스탄','BD':'방글라데시','LK':'스리랑카','NP':'네팔','MV':'몰디브',
@@ -2239,7 +2246,8 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
     let rawDataVal = document.getElementById('rawData').value.trim();
     let globalTitle = rawDataVal ? rawDataVal.split('\n')[0].toLowerCase() : "";
 
-    let isBike = (line.includes('지정바이크'));
+        let isBike = (line.includes('지정바이크'));
+    let isJam = (line.includes('딸기잼'));
     let isNami = line.includes('남이섬') || lineLower.includes('nami') || globalTitle.includes('남이섬') || globalTitle.includes('nami');
     let isAlpaca = line.includes('알파카') || lineLower.includes('alpaca') || globalTitle.includes('알파카') || globalTitle.includes('alpaca');
     let isPetite = line.includes('쁘띠') || lineLower.includes('petite') || globalTitle.includes('쁘띠') || globalTitle.includes('petite');
@@ -2301,7 +2309,8 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
       count: count, location: location, note: note,
       country: parsedInfo.country, langContext: langContext, gender: gender, appType: appType, messenger: messengerCol, isGrouped: false,
                         paxType: paxType, isStay: isStay, isBoard: isBoard, isSki: isSki, isNoLesson: isNoLesson,
-                                                                                    isSancheoneo: !isSkiTour, isHot: isHot, isMoving: isMoving, isChair: isChair, isSightseeing: isSightseeing, isSled: isSled, isShuttle: isShuttle, isBest: isBest, isZip: isZip, zipCount: zipCount, isHanbok: isHanbok, hanbokCount: hanbokCount, isBike: isBike, isNami: isNami, isAlpaca: isAlpaca, isPetite: isPetite, isItalian: isItalian, isGarden: isGarden, email: emailAddr,
+                                                                                    isSancheoneo: !isSkiTour, isHot: isHot, isMoving: isMoving, isChair: isChair, isSightseeing: isSightseeing, isSled: isSled, isShuttle: isShuttle, isBest: isBest, isZip: isZip, zipCount: zipCount, isHanbok: isHanbok, hanbokCount: hanbokCount, isBike: isBike, isJam: isJam, isNami: isNami, isAlpaca: isAlpaca,
+ isPetite: isPetite, isItalian: isItalian, isGarden: isGarden, email: emailAddr,
 
 
 
@@ -2445,10 +2454,10 @@ function createGroupsFromEntries(entries) {
                 }
                 return arr;
             }),
-            isBike: currentGroupMembers.some(m => m.isBike),
-
-
-                                                memberBikeList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isBike)),
+                        isBike: currentGroupMembers.some(m => m.isBike),
+            memberBikeList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isBike)),
+            isJam: currentGroupMembers.some(m => m.isJam),
+            memberJamList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isJam)),
             isNami: currentGroupMembers.some(m => m.isNami),
             isAlpaca: currentGroupMembers.some(m => m.isAlpaca),
             isPetite: currentGroupMembers.some(m => m.isPetite),
@@ -2538,14 +2547,17 @@ function setGroupMeta(grp) {
 
     let nation = grp.country;
 
-// 뒤에 .substring(0, 2)를 붙여서 2글자만 가져오게 수정
-if (CONFIG.COUNTRY_MAP[grp.country]) nation = CONFIG.COUNTRY_MAP[grp.country].substring(0, 2);
+    if (CONFIG.COUNTRY_MAP[grp.country]) {
+        let mappedName = CONFIG.COUNTRY_MAP[grp.country];
+        nation = (mappedName === '인도네') ? mappedName : mappedName.substring(0, 2);
+    }
 
     grp.textClass = 'neutral-text'; 
 
     grp.subInfo = `${nation}${grp.originTag}`; 
 
 }
+
 
 
 
@@ -2727,8 +2739,9 @@ function runAI() {
                                 let individualSled = (grp.memberSledList && grp.memberSledList[i]) ? true : false;
                                 let individualSight = (grp.memberSightseeingList && grp.memberSightseeingList[i]) ? true : false;
                                 let individualZip = (grp.memberZipList && grp.memberZipList[i]) ? true : false;
-                let individualHanbok = (grp.memberHanbokList && grp.memberHanbokList[i]) ? true : false;
+                                let individualHanbok = (grp.memberHanbokList && grp.memberHanbokList[i]) ? true : false;
                 let individualBike = (grp.memberBikeList && grp.memberBikeList[i]) ? true : false;
+                let individualJam = (grp.memberJamList && grp.memberJamList[i]) ? true : false;
 
 
 
@@ -2750,7 +2763,8 @@ function runAI() {
                                         isSightseeing: individualSight,
                     isZip: individualZip,
                     isHanbok: individualHanbok,
-                    isBike: individualBike
+                    isBike: individualBike,
+                    isJam: individualJam
                 }; 
 
 
@@ -3193,6 +3207,7 @@ if (data.isSightseeing) tagsHtml += `<span class="day-tag tag-sight">관</span>`
 if (data.isZip) tagsHtml += `<span class="day-tag tag-zip">Z</span>`;
 if (data.isHanbok) tagsHtml += `<span class="day-tag tag-hanbok">한</span>`;
 if (data.isBike) tagsHtml += `<span class="day-tag tag-bike">지</span>`;
+if (data.isJam) tagsHtml += `<span class="day-tag tag-jam">쨈</span>`;
 
 
     if (data.paxType === 'D1') tagsHtml += `<span class="day-tag tag-d1">D1</span>`;
@@ -3645,6 +3660,7 @@ if (g.paxType === 'D1') extraTags += `<span class="day-tag tag-d1" style="margin
 if (g.isZip) extraTags += `<span class="day-tag tag-zip" style="margin-left:5px;">Z</span>`;
 if (g.isHanbok) extraTags += `<span class="day-tag tag-hanbok" style="margin-left:5px;">한</span>`;
 if (g.isBike) extraTags += `<span class="day-tag tag-bike" style="margin-left:5px;">지</span>`;
+if (g.isJam) extraTags += `<span class="day-tag tag-jam" style="margin-left:5px;">쨈</span>`;
 
         
 
