@@ -793,12 +793,21 @@
   <span class="v11-section-label">2. 출발시간 및 버스번호 설정</span>
 
 
-  <div class="time-setting-panel">
-    <div class="time-input-group"><label>홍대</label><input type="text" id="timeHongdae" class="v11-ui-element" style="width:100%;" value="06:40" onchange="updateTimeSequence('H')"></div>
-    <div class="time-input-group"><label>명동</label><input type="text" id="timeMyeongdong" class="v11-ui-element" style="width:100%;" value="07:10" onchange="updateTimeSequence('M')"></div>
-    <div class="time-input-group"><label>동대문</label><input type="text" id="timeDongdaemun" class="v11-ui-element" style="width:100%;" value="07:20" onchange="updateTimeSequence('D')"></div>
-    <div class="time-input-group"><label>버스번호</label><input type="text" id="busNumberInput" class="v11-ui-element" style="width:100%;" value="" oninput="saveGuideName()"></div>
+  <div class="time-setting-panel" style="flex-direction: column; gap: 6px !important;">
+    <div style="display: flex; gap: 4px; width: 100%; align-items: center;">
+      <span style="font-size: 11px; font-weight: 900; color: #1565c0; width: 48px; text-align: center; flex-shrink: 0;">강북라인</span>
+      <div class="time-input-group"><label>홍대</label><input type="text" id="timeHongdae" class="v11-ui-element" style="width:100%;" value="06:40" onchange="saveTimeInput()"></div>
+      <div class="time-input-group"><label>명동</label><input type="text" id="timeMyeongdong" class="v11-ui-element" style="width:100%;" value="07:40" onchange="saveTimeInput()"></div>
+      <div class="time-input-group"><label>동대문</label><input type="text" id="timeDongdaemun" class="v11-ui-element" style="width:100%;" value="07:50" onchange="saveTimeInput()"></div>
+    </div>
+    <div style="display: flex; gap: 4px; width: 100%; align-items: center;">
+      <span style="font-size: 11px; font-weight: 900; color: #c62828; width: 48px; text-align: center; flex-shrink: 0;">강남라인</span>
+      <div class="time-input-group"><label>강남</label><input type="text" id="timeGangnam" class="v11-ui-element" style="width:100%;" value="07:40" onchange="saveTimeInput()"></div>
+      <div class="time-input-group"><label>잠실</label><input type="text" id="timeJamsil" class="v11-ui-element" style="width:100%;" value="08:10" onchange="saveTimeInput()"></div>
+      <div class="time-input-group"><label>버스번호</label><input type="text" id="busNumberInput" class="v11-ui-element" style="width:100%;" value="" oninput="saveGuideName()"></div>
+    </div>
   </div>
+
 </div>
 
 
@@ -829,7 +838,10 @@
 <label class="chk-label"><input type="checkbox" class="criteria" value="HD" onchange="updatePriority(this)"> 홍대</label>
       <label class="chk-label"><input type="checkbox" class="criteria" value="MY" onchange="updatePriority(this)"> 명동</label>
       <label class="chk-label"><input type="checkbox" class="criteria" value="DDM" onchange="updatePriority(this)"> 동대</label>
+      <label class="chk-label"><input type="checkbox" class="criteria" value="GN" onchange="updatePriority(this)"> 강남</label>
+      <label class="chk-label"><input type="checkbox" class="criteria" value="JS" onchange="updatePriority(this)"> 잠실</label>
     </div>
+
     <div class="size-selector" style="background:#eef; margin-top:2px; padding: 2px; font-size: 10px;">
       <label><input type="radio" name="direction" value="front" checked> 앞쪽</label>
       <label><input type="radio" name="direction" value="back"> 뒤쪽</label>
@@ -1048,8 +1060,10 @@
             <div class="seat" style="width: 55px; height: 55px; background-color: #C8E6C9; position: relative;"><span class="seat-num">1</span><div class="grp-id" style="font-size:14px; margin-top:12px;">홍대</div></div>
             <div class="seat" style="width: 55px; height: 55px; background-color: #BBDEFB; position: relative;"><span class="seat-num">2</span><div class="grp-id" style="font-size:14px; margin-top:12px;">명동</div></div>
             <div class="seat" style="width: 55px; height: 55px; background-color: #E1BEE7; position: relative;"><span class="seat-num">3</span><div class="grp-id" style="font-size:13px; margin-top:12px;">동대문</div></div>
-            <div class="seat" style="width: 55px; height: 55px; background-color: #FFF9C4; position: relative;"><span class="seat-num">4</span><div class="grp-id" style="font-size:11px; margin-top:12px;">숙박/복귀</div></div>
-            <div class="seat" style="width: 55px; height: 55px; background-color: #E0E0E0; position: relative;"><span class="seat-num">5</span><div class="grp-id" style="font-size:14px; margin-top:12px;">기타</div></div>
+            <div class="seat" style="width: 55px; height: 55px; background-color: #FFCDD2; position: relative;"><span class="seat-num">4</span><div class="grp-id" style="font-size:14px; margin-top:12px;">강남</div></div>
+            <div class="seat" style="width: 55px; height: 55px; background-color: #D7CCC8; position: relative;"><span class="seat-num">5</span><div class="grp-id" style="font-size:14px; margin-top:12px;">잠실</div></div>
+            <div class="seat" style="width: 55px; height: 55px; background-color: #FFF9C4; position: relative;"><span class="seat-num">6</span><div class="grp-id" style="font-size:11px; margin-top:12px;">숙박/복귀</div></div>
+            <div class="seat" style="width: 55px; height: 55px; background-color: #E0E0E0; position: relative;"><span class="seat-num">7</span><div class="grp-id" style="font-size:14px; margin-top:12px;">기타</div></div>
         </div>
     </div>
 
@@ -1110,7 +1124,7 @@ const CONFIG = {
 
     BOOTS_YOUTUBE: "https://youtu.be/J9S0q1QKoOY?si=pfaS60b3IJOEBgAG",
 
-    COLORS: {
+        COLORS: {
 
         hongdae: '#C8E6C9',    // 홍대 (초록)
 
@@ -1118,11 +1132,16 @@ const CONFIG = {
 
         dongdaemun: '#E1BEE7', // 동대문 (보라)
 
+        gangnam: '#FFCDD2',    // 강남 (빨강 계열)
+
+        jamsil: '#D7CCC8',     // 잠실 (갈색 계열)
+
         resort: '#FFF9C4',     // 스키장/D2/D3 (노랑)
 
         etc: '#E0E0E0'         // 기타/현장 (회색)
 
     },
+
 
     PHONE_CODES: { 
     "1": "US", "7": "RU", "20": "EG", "27": "ZA", "30": "GR", "31": "NL", "32": "BE", "33": "FR", "34": "ES",
@@ -1494,10 +1513,12 @@ function loadAllDataForRoom() {
 
         const savedTimes = JSON.parse(localStorage.getItem(lsKey('bus_times')) || '{}');
 
-    if(savedTimes.h) document.getElementById('timeHongdae').value = savedTimes.h;
-    if(savedTimes.m) document.getElementById('timeMyeongdong').value = savedTimes.m;
-    if(savedTimes.d) document.getElementById('timeDongdaemun').value = savedTimes.d;
-    
+    document.getElementById('timeHongdae').value = savedTimes.h || '06:40';
+    document.getElementById('timeMyeongdong').value = savedTimes.m || '07:40';
+    document.getElementById('timeDongdaemun').value = savedTimes.d || '07:50';
+    document.getElementById('timeGangnam').value = savedTimes.g || '07:40';
+    document.getElementById('timeJamsil').value = savedTimes.j || '08:10';
+
     loadSeatMap();
     loadBikeGroups();
 }
@@ -2056,7 +2077,7 @@ function findLocation(parts) {
 
   for (let p of parts) {
 
-    if (p.includes('홍대') || p.includes('명동') || p.includes('동대문')) return p.trim();
+    if (p.includes('홍대') || p.includes('명동') || p.includes('동대문') || p.includes('강남') || p.includes('잠실')) return p.trim();
 
   }
 
@@ -2078,9 +2099,9 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
 
 
 
-                let firstCol = parts[0] || "";
+                    let firstCol = parts[0] || "";
 
-    if (firstCol === 'No.' || firstCol.includes('예약번호') || firstCol.toLowerCase().startsWith('total') || firstCol.includes('엑셀') || line.includes('FALSE') || parts.filter(p => p.trim() !== '' && p.trim() !== '0').length < 3) return null;
+    if (firstCol === 'No.' || firstCol.includes('예약번호') || firstCol.toLowerCase().startsWith('total') || firstCol.includes('엑셀') || firstCol.includes('탑승체크') || firstCol.includes('링크 만료') || firstCol.includes('보안 경고') || line.includes('FALSE') || parts.filter(p => p.trim() !== '' && p.trim() !== '0').length < 3) return null;
 
 
 
@@ -2147,27 +2168,31 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
 
              note = parts[10] || "";
 
-                } else {
-
-             productName = parts[2] || "";
-
-             name = parts[4] || "Guest";
-
-             rawPhone = parts[5] || "";
-
-             messengerCol = parts[6] || "";
-
-             rawLang = parts[8] || "";
-
-             count = findCount(parts);
-
-             location = findLocation(parts);
-
-             note = parts[12] || "";
-
-             resNoForOrigin = parts[3] || ""; 
-
+                        } else {
+             const isNewFormat = (parts[1] && (parts[1].includes(':') || parts[1].includes('투어') || parts[1].includes('Tour')));
+             if (isNewFormat) {
+                 productName = parts[1] || "";
+                 resNoForOrigin = parts[2] || "";
+                 name = parts[3] || "Guest";
+                 rawPhone = parts[4] || "";
+                 messengerCol = parts[5] || "";
+                 rawLang = parts[7] || "";
+                 count = findCount(parts);
+                 location = findLocation(parts);
+                 note = parts[11] || "";
+             } else {
+                 productName = parts[2] || "";
+                 name = parts[4] || "Guest";
+                 rawPhone = parts[5] || "";
+                 messengerCol = parts[6] || "";
+                 rawLang = parts[8] || "";
+                 count = findCount(parts);
+                 location = findLocation(parts);
+                 note = parts[12] || "";
+                 resNoForOrigin = parts[3] || ""; 
+             }
         }
+
 
 
 
@@ -2515,6 +2540,10 @@ function calculateScore(grp) {
 
         if (criteria === 'DDM' && grp.location.includes('동대문')) match = true;
 
+        if (criteria === 'GN' && grp.location.includes('강남')) match = true;
+
+        if (criteria === 'JS' && grp.location.includes('잠실')) match = true;
+
         if(match) score += weight;
 
     });
@@ -2537,9 +2566,14 @@ function getPickColor(grp) {
 
     if (loc.includes('동대문')) return CONFIG.COLORS.dongdaemun;
 
+    if (loc.includes('강남')) return CONFIG.COLORS.gangnam;
+
+    if (loc.includes('잠실')) return CONFIG.COLORS.jamsil;
+
     return CONFIG.COLORS.etc;
 
 }
+
 
 
 
@@ -2590,7 +2624,8 @@ function runAI() {
     let tempLine = "";
     for (let i = 0; i < rawLines.length; i++) {
         let l = rawLines[i];
-        let isNewRow = l.includes('\t') || l.match(/\s{2,}/) || l.trim() === '' || /^(no\.|total|엑셀|\d+|[a-z가-힣]+:)/i.test(l.trim());
+                let isNewRow = l.includes('\t') || l.match(/\s{2,}/) || l.trim() === '' || /^(no\.|total|엑셀|탑승체크|링크 만료|🚨|\d+|[a-z가-힣]+:)/i.test(l.trim());
+
         
         if (/^\d{4}-\d{2}-\d{2}/.test(l.trim())) {
             isNewRow = false;
@@ -3389,10 +3424,13 @@ function renderMessages(allGroups, seatMap1, seatMap2, isFit) {
 
     const tH = document.getElementById('timeHongdae').value;
 
-
     const tM = document.getElementById('timeMyeongdong').value;
 
     const tD = document.getElementById('timeDongdaemun').value;
+
+    const tG = document.getElementById('timeGangnam').value;
+
+    const tJ = document.getElementById('timeJamsil').value;
 
     const engTemplate = document.getElementById('englishTemplate').value || "";
 
@@ -3455,12 +3493,20 @@ function renderMessages(allGroups, seatMap1, seatMap2, isFit) {
             userTime = tD; 
             userPlaceEN = "Dongdaemun History Culture park Stn. Exit 11"; 
             userPlaceCN = "東大門歷史文化公園站 11號出口";
+        } else if (loc.includes('강남')) { 
+            userTime = tG; 
+            userPlaceEN = "Gangnam Stn. Exit 1"; 
+            userPlaceCN = "江南站 1號出口";
+        } else if (loc.includes('잠실')) { 
+            userTime = tJ; 
+            userPlaceEN = "Jamsil Stn. Exit 4"; 
+            userPlaceCN = "蠶室站 4號出口";
         }
 
 else { 
-            userTime = `${tH} / ${tM} / ${tD}`; 
-            userPlaceEN = "Hongik Univ. Exit 8 / Yejang Park Bus Parking Lot / Dongdaemun Exit 11"; 
-            userPlaceCN = "弘大 8號 / 艺场公园巴士停车场 / 東大門 11號";
+            userTime = `${tH} / ${tM} / ${tD} / ${tG} / ${tJ}`; 
+            userPlaceEN = "Hongik Univ. Exit 8 / Yejang Park / Dongdaemun Exit 11 / Gangnam Exit 1 / Jamsil Exit 4"; 
+            userPlaceCN = "弘大 8號 / 艺场公园 / 東大門 11號 / 江南 1號 / 蠶室 4號";
         }
 
 
@@ -4236,39 +4282,16 @@ function saveTextInput() {
 }
 
 function saveTimeInput() { 
-    const times = { h: document.getElementById('timeHongdae').value, m: document.getElementById('timeMyeongdong').value, d: document.getElementById('timeDongdaemun').value }; 
+    const times = { 
+        h: document.getElementById('timeHongdae').value, 
+        m: document.getElementById('timeMyeongdong').value, 
+        d: document.getElementById('timeDongdaemun').value,
+        g: document.getElementById('timeGangnam').value,
+        j: document.getElementById('timeJamsil').value
+    }; 
     localStorage.setItem(lsKey('bus_times'), JSON.stringify(times)); 
+    if(msgListGroups.length > 0) refreshDisplay();
     syncToServer();
-}
-
-function updateTimeSequence(source) {
-    let hInput = document.getElementById('timeHongdae');
-    let mInput = document.getElementById('timeMyeongdong');
-    let dInput = document.getElementById('timeDongdaemun');
-
-    function parseTime(val) {
-        let parts = val.split(':');
-        if (parts.length !== 2) return null;
-        let h = parseInt(parts[0], 10);
-        let m = parseInt(parts[1], 10);
-        if (isNaN(h) || isNaN(m)) return null;
-        return h * 60 + m;
-    }
-
-    function formatTime(mins) {
-        mins = ((mins % 1440) + 1440) % 1440;
-        let h = Math.floor(mins / 60);
-        let m = mins % 60;
-        return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
-    }
-
-    if (source === 'M') {
-        let baseMins = parseTime(mInput.value);
-        if (baseMins === null) return;
-        hInput.value = formatTime(baseMins - 30);
-        dInput.value = formatTime(baseMins + 10);
-    }
-    saveTimeInput();
 }
 
 
@@ -4335,7 +4358,13 @@ function clearData() {
         localStorage.removeItem(lsKey('bus_size'));
         localStorage.removeItem(lsKey('bus_seatMap'));
         localStorage.removeItem(lsKey('bus_msgStatus'));
-        localStorage.removeItem(lsKey('bus_bikeGroups'));
+                localStorage.removeItem(lsKey('bus_bikeGroups'));
+        document.getElementById('timeHongdae').value = '06:40';
+        document.getElementById('timeMyeongdong').value = '07:40';
+        document.getElementById('timeDongdaemun').value = '07:50';
+        document.getElementById('timeGangnam').value = '07:40';
+        document.getElementById('timeJamsil').value = '08:10';
+        saveTimeInput();
         currentSeatMap1 = [];
 
                 currentSeatMap2 = [];
@@ -4370,8 +4399,8 @@ function clearData() {
 
 
 function updateHeader1(seatMap) {
-    let counts = { '홍대':0, '명동':0, '동대문':0, '현장':0, '기타':0 }; 
-    let boarded = { '홍대':0, '명동':0, '동대문':0, '현장':0 };
+    let counts = { '홍대':0, '명동':0, '동대문':0, '강남':0, '잠실':0, '현장':0, '기타':0 }; 
+    let boarded = { '홍대':0, '명동':0, '동대문':0, '강남':0, '잠실':0, '현장':0 };
     let lang = { 'EN':0, 'CN':0 };
     let total = 0;
     let teamSet = new Set(); 
@@ -4385,12 +4414,16 @@ function updateHeader1(seatMap) {
             let isHong = loc.includes('홍대');
             let isMyeong = loc.includes('명동');
             let isDong = loc.includes('동대문');
+            let isGang = loc.includes('강남');
+            let isJam = loc.includes('잠실');
             let isWalkIn = loc.includes('현장');
             
             // 1. 픽업지 예약 카운트 상태
             if(isHong) counts['홍대']++;
             else if(isMyeong) counts['명동']++;
             else if(isDong) counts['동대문']++;
+            else if(isGang) counts['강남']++;
+            else if(isJam) counts['잠실']++;
             else if(isWalkIn) counts['현장']++;
             else counts['기타']++;
 
@@ -4399,8 +4432,11 @@ function updateHeader1(seatMap) {
                 if(isHong) boarded['홍대']++;
                 else if(isMyeong) boarded['명동']++;
                 else if(isDong) boarded['동대문']++;
+                else if(isGang) boarded['강남']++;
+                else if(isJam) boarded['잠실']++;
                 else if(isWalkIn) boarded['현장']++;
             }
+
 
             // 언어 비율 카운트 상태
             if(seat.langContext === 'EN') lang['EN']++;
@@ -4434,9 +4470,16 @@ function updateHeader1(seatMap) {
         topTitle += ` <span style="color:#FF4081;">(${teamLabel})</span>`;
     }
 
-        let tH = document.getElementById('timeHongdae').value;
+            let tH = document.getElementById('timeHongdae').value;
     let tM = document.getElementById('timeMyeongdong').value;
     let tD = document.getElementById('timeDongdaemun').value;
+    let tG = document.getElementById('timeGangnam').value;
+    let tJ = document.getElementById('timeJamsil').value;
+
+    let hasGangnamLine = (counts['강남'] > 0 || counts['잠실'] > 0);
+    let timeText = hasGangnamLine 
+        ? `🕒 ${tH} / ${tM} / ${tD}<br><span style="font-size:17px; color:#FFCDD2;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;강남 ${tG} / 잠실 ${tJ}</span>`
+        : `🕒 ${tH} / ${tM} / ${tD}`;
 
     let destTitle = "";
     if (msgListGroups && msgListGroups.length > 0 && msgListGroups[0].productName) {
@@ -4446,13 +4489,12 @@ function updateHeader1(seatMap) {
 
     // 4. 레이아웃
     const line1 = `<div style="font-size:20px; font-weight:900; color:#FFD54F; margin-bottom:6px; line-height:1.2;">
-
                       ${topTitle}
                       ${destHtml}
                    </div>`;
     
-    const line2 = `<div style="font-size:20px; color:#fff; margin-bottom:8px; font-weight:bold;">
-                      🕒 ${tH} / ${tM} / ${tD}
+    const line2 = `<div style="font-size:20px; color:#fff; margin-bottom:8px; font-weight:bold; line-height:1.3;">
+                      ${timeText}
                    </div>`;
 
     const line3_1 = `<div style="font-size:20px; font-weight:900; color:white; margin-bottom:4px;">
@@ -4463,12 +4505,20 @@ function updateHeader1(seatMap) {
                       EN: ${lang['EN']}명 | CN: ${lang['CN']}명
                    </div>`;
 
+    let resStr = `홍${counts['홍대']} / 명${counts['명동']} / 동${counts['동대문']}`;
+    if (hasGangnamLine) resStr += ` / 강${counts['강남']} / 잠${counts['잠실']}`;
+    resStr += ` / 현${counts['현장']}`;
+
+    let brdStr = `홍${boarded['홍대']} / 명${boarded['명동']} / 동${boarded['동대문']}`;
+    if (hasGangnamLine) brdStr += ` / 강${boarded['강남']} / 잠${boarded['잠실']}`;
+    brdStr += ` / 현${boarded['현장']}`;
+
     const line4 = `<div style="background: rgba(0,0,0,0.2); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
-                      <div style="font-size:20px; color:#B3E5FC; font-weight:bold; margin-bottom:4px;">
-                        예약 [ 홍${counts['홍대']} / 명${counts['명동']} / 동${counts['동대문']} / 현${counts['현장']} ]
+                      <div style="font-size:${hasGangnamLine ? '16px' : '20px'}; color:#B3E5FC; font-weight:bold; margin-bottom:4px;">
+                        예약 [ ${resStr} ]
                       </div>
-                      <div style="font-size:20px; color:#4fc3f7; font-weight:900;">
-                        탑승 [ 홍${boarded['홍대']} / 명${boarded['명동']} / 동${boarded['동대문']} / 현${boarded['현장']} ]
+                      <div style="font-size:${hasGangnamLine ? '16px' : '20px'}; color:#4fc3f7; font-weight:900;">
+                        탑승 [ ${brdStr} ]
                       </div>
                    </div>`;
 
@@ -4522,7 +4572,7 @@ function updatePriority(checkbox) {
 
 function updatePriorityDisplay() {
 
-    const map = { 'solo':'혼자', 'CN':'중국어', 'EN':'영어', 'G4':'4인이상', 'HD':'홍대', 'MY':'명동', 'DDM':'동대문', 'ODD':'홀수' };
+        const map = { 'solo':'혼자', 'CN':'중국어', 'EN':'영어', 'G4':'4인이상', 'HD':'홍대', 'MY':'명동', 'DDM':'동대문', 'GN':'강남', 'JS':'잠실', 'ODD':'홀수' };
 
 
   const txt = priorityQueue.map(v => map[v]).join(' > ');
@@ -4606,7 +4656,7 @@ function downloadVCard() {
 
         
 
-        let locChar = '기'; 
+                let locChar = '기'; 
 
         if (g.location.includes('홍대')) locChar = '홍';
 
@@ -4614,7 +4664,10 @@ function downloadVCard() {
 
         else if (g.location.includes('동대문')) locChar = '동';
 
-        
+        else if (g.location.includes('강남')) locChar = '강';
+
+        else if (g.location.includes('잠실')) locChar = '잠';
+
 
         let finalName = `${dateCode}(${g.mainNum}${locChar})`;
 
