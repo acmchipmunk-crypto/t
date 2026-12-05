@@ -898,6 +898,12 @@
   <textarea id="chineseTemplate" style="height: 300px; font-size: 16px; margin-top:5px; border-color:#90caf9;" placeholder="여기에 중국어 템플릿을 작성하세요..." onchange="saveTemplates()"></textarea>
 </div>
 
+<div class="v11-card" style="background: #e0f7fa; border: 1px solid #80deea;">
+  <span class="v11-section-label">메일 템플릿 (전체 발송용)</span>
+  <input type="text" id="mailSubjectTemplate" class="v11-ui-element" style="width: 100%; margin-top: 5px; padding: 0 8px; border: 1px solid #80deea; background: #fff;" placeholder="메일 제목을 입력하세요..." onchange="saveTemplates()">
+  <textarea id="mailBodyTemplate" style="height: 180px; font-size: 15px; margin-top: 5px; border-color: #80deea;" placeholder="메일 내용을 입력하세요 (영/중 연락처 등)..." onchange="saveTemplates()"></textarea>
+</div>
+
 
 <div class="v11-card">
   <span class="v11-section-label">9. 좌석배치표 정리 이미지 저장</span>
@@ -1463,11 +1469,17 @@ function enterRoom(roomName) {
 
 
 function lsKey(key) {
-    if (key === 'bus_englishTemplate' || key === 'bus_chineseTemplate') {
+    if (
+        key === 'bus_englishTemplate' ||
+        key === 'bus_chineseTemplate' ||
+        key === 'bus_mailSubjectTemplate' ||
+        key === 'bus_mailBodyTemplate'
+    ) {
         return 'GLOBAL_' + key;
     }
     return currentActiveRoom + '_' + key;
 }
+
 
 
 function loadAllDataForRoom() {
@@ -1504,12 +1516,18 @@ function loadAllDataForRoom() {
     }
     document.getElementById('englishTemplate').value = engTemp;
 
-    let chnTemp = localStorage.getItem('GLOBAL_bus_chineseTemplate');
+        let chnTemp = localStorage.getItem('GLOBAL_bus_chineseTemplate');
     if (!chnTemp) {
         chnTemp = localStorage.getItem('일반투어 (가)_bus_chineseTemplate') || localStorage.getItem('일반투어 (나)_bus_chineseTemplate') || "";
         if (chnTemp) localStorage.setItem('GLOBAL_bus_chineseTemplate', chnTemp);
     }
     document.getElementById('chineseTemplate').value = chnTemp;
+
+    let mailSubj = localStorage.getItem('GLOBAL_bus_mailSubjectTemplate') || localStorage.getItem(currentActiveRoom + '_bus_mailSubjectTemplate') || "";
+    document.getElementById('mailSubjectTemplate').value = mailSubj;
+
+    let mailBody = localStorage.getItem('GLOBAL_bus_mailBodyTemplate') || localStorage.getItem(currentActiveRoom + '_bus_mailBodyTemplate') || "";
+    document.getElementById('mailBodyTemplate').value = mailBody;
 
         const savedTimes = JSON.parse(localStorage.getItem(lsKey('bus_times')) || '{}');
 
@@ -1825,59 +1843,6 @@ function copyAndOpen(el, text, schemeKey, encodedText) {
 
     if (schemeKey === 'viber') { const cleanNum = text.replace(/[^0-9]/g, ''); scheme = `viber://chat?number=${cleanNum}&draft=${encodedText}`; }
 
-    if (schemeKey === 'mail') { 
-        const parentCard = el.closest('.msg-card');
-        const msgGroupColor = parentCard ? parentCard.querySelector('.msg-group').style.color.toUpperCase() : '';
-        // 영어(파란색)는 '255'나 'FF'를 포함하므로, 이들이 없으면 중국어(검정/회색)로 판별
-        const isChineseGuest = msgGroupColor && !msgGroupColor.includes('255') && !msgGroupColor.includes('FF'); 
-
-        const engTemp = (document.getElementById('englishTemplate').value || "").toLowerCase();
-        const chnTemp = (document.getElementById('chineseTemplate').value || "").toLowerCase();
-        const fullTemp = engTemp + " " + chnTemp;
-
-        let guideName = "";
-        let guidePhone = "";
-
-        const profiles = [
-            { keys: ["jenny", "제니", "희재"], name: "Jenny", phone: "+82 10 5345 9295" },
-            { keys: ["sam", "연호"], name: "Sam", phone: "+82 10 8547 0628" },
-            { keys: ["judy", "쥬디", "주디", "현주"], name: "Judy", phone: "+82 10 9152 4355" },
-            { keys: ["roo", "해날"], name: "Roo", phone: "+82 10 3922 4355" },
-            { keys: ["eleven", "일레븐", "시연"], name: "Eleven", phone: "+82 10 2701 4452" },
-            { keys: ["bob", "승규"], name: "Bob", phone: "+82 10 3302 3604" },
-            { keys: ["panda", "팬더", "상흘"], name: "Panda", phone: "+82 10 2854 4452" },
-            { keys: ["shin", "신승호", "미스터신", "mr.shin", "mr. shin"], name: "Mr. Shin", phone: "+82 10 9415 8825" }
-        ];
-
-        for (let p of profiles) {
-            if (p.keys.some(k => {
-                if (/^[a-z.]+$/.test(k)) {
-                    return new RegExp("\\b" + k.replace(/\./g, "\\.") + "\\b").test(fullTemp);
-                } else {
-                    return fullTemp.includes(k);
-                }
-            })) {
-                guideName = p.name;
-                guidePhone = p.phone;
-                break;
-            }
-        }
-
-        let mailSubject = "";
-        let rawBody = "";
-
-        if (isChineseGuest) {
-            mailSubject = "我是您的导游";
-            rawBody = guideName ? `你好。我是导游 [${guideName}]。\n我的 WhatsApp 或 Viber 号码是 [${guidePhone}]。\n请添加我。\n\n` : "";
-        } else {
-            mailSubject = "I am your tour guide";
-            rawBody = guideName ? `Hello. I am [${guideName}], your tour guide.\nMy WhatsApp or Viber number is [${guidePhone}].\nPlease add me.\n\n` : "";
-        }
-
-        const mailBody = encodeURIComponent(rawBody);
-        scheme = `mailto:${text}?subject=${encodeURIComponent(mailSubject)}&body=${mailBody}`; 
-    }
-
     if (scheme) { setTimeout(() => { try { window.location.href = scheme; } catch(e) {} }, 300); }
 
 }
@@ -1888,6 +1853,8 @@ function copyAndOpen(el, text, schemeKey, encodedText) {
 
 
 function sendBulkEmail() {
+    saveTemplates();
+
     let emailList = [];
     msgListGroups.forEach(g => {
         if (g.email && g.email.includes('@')) {
@@ -1903,39 +1870,14 @@ function sendBulkEmail() {
     let uniqueEmails = [...new Set(emailList)];
     const bccString = uniqueEmails.join(',');
 
-    const engTemp = (document.getElementById('englishTemplate').value || "").toLowerCase();
-    const chnTemp = (document.getElementById('chineseTemplate').value || "").toLowerCase();
-    const fullTemp = engTemp + " " + chnTemp;
+    const mailSubject = document.getElementById('mailSubjectTemplate').value || "";
+    const rawBody = document.getElementById('mailBodyTemplate').value || "";
 
-    // 템플릿에 'Mr. Shin' 관련 키워드가 있을 때만 본문 작성
-    let isMrShin = ["shin", "신승호", "미스터신", "mr.shin", "mr. shin"].some(k => fullTemp.includes(k));
-
-    let mailSubject = "I am Mr. Shin, tomorrow's guide / 我是您明天的导游 Mr. Shin";
-    let rawBody = "";
-
-    if (isMrShin) {
-        rawBody = "Hello. I am Mr. Shin, tomorrow's guide.\n" +
-                  "For smooth communication, please add me on your preferred messenger:\n" +
-                  "- WhatsApp/Viber: +82 10 9415 8825\n" +
-                  "- Line: https://line.me/ti/p/XYFy6dc8uN\n" +
-                  "- WeChat ID: coverstyle\n\n" +
-                  "Please let me know your order number when replying.\n" +
-                  "Thank you.\n\n" +
-                  "--------------------------------------------------\n\n" +
-                  "你好。我是您明天的导游 Mr. Shin。\n" +
-                  "为了方便沟通，请添加我的联系方式：\n" +
-                  "- WhatsApp/Viber: +82 10 9415 8825\n" +
-                  "- Line: https://line.me/ti/p/XYFy6dc8uN\n" +
-                  "- 微信 (WeChat ID): coverstyle\n\n" +
-                  "回复时请告知您的订单号。\n" +
-                  "谢谢。";
-    }
-
-    const mailBody = encodeURIComponent(rawBody);
-    const mailtoLink = `mailto:?bcc=${bccString}&subject=${encodeURIComponent(mailSubject)}&body=${mailBody}`;
+    const mailtoLink = `mailto:?bcc=${bccString}&subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(rawBody)}`;
 
     setTimeout(() => { try { window.location.href = mailtoLink; } catch(e) {} }, 300);
 }
+
 
 
 // 이 줄 위에 넣으세요
@@ -3710,9 +3652,7 @@ if (g.isJam) extraTags += `<span class="day-tag tag-jam" style="margin-left:5px;
 
         
 
-        let emailBtnHtml = g.email ? `<div class="btn-action btn-copy-mail" onclick="copyAndOpen(this, '${g.email}', 'mail')">Mail<br>Copy</div>` : "";
-
-
+        
 
 
                 let uiGroupNum = g.msgNum.replace(/[a-zA-Z]/g, '');
@@ -3824,12 +3764,12 @@ if (g.isJam) extraTags += `<span class="day-tag tag-jam" style="margin-left:5px;
 
 
 
-    <div class="msg-actions">
+        <div class="msg-actions">
         <a href="${waLink}" target="_blank" class="${waBtnClass}">Send<br>WA</a>
         <div class="btn-action btn-copy-body" onclick="copyMessageBody(this)">본문<br>Copy</div>
-        ${emailBtnHtml}
         ${appIconHtml}
     </div>
+
 
     <textarea class="msg-memo-input" placeholder="메모 (자동 입력 및 수정 가능)" onchange="updateMsgStatus('${gid}', 'memo', null, this.value)">${memoText}</textarea>
     <div class="hidden-msg">${msgText}</div>
@@ -4228,9 +4168,12 @@ function syncToServer() {
             'bus_size': localStorage.getItem(currentActiveRoom + '_bus_size') || '44',
             'bus_times': localStorage.getItem(currentActiveRoom + '_bus_times') || '{}',
             'bus_number': localStorage.getItem(currentActiveRoom + '_bus_number') || '',
-            'bus_englishTemplate': localStorage.getItem(currentActiveRoom + '_bus_englishTemplate') || '',
-            'bus_chineseTemplate': localStorage.getItem(currentActiveRoom + '_bus_chineseTemplate') || '',
-            'bus_msgStatus': localStorage.getItem(currentActiveRoom + '_bus_msgStatus') || '{}',
+ // syncToServer() 내부
+            'bus_englishTemplate': localStorage.getItem(lsKey('bus_englishTemplate')) || '',
+            'bus_chineseTemplate': localStorage.getItem(lsKey('bus_chineseTemplate')) || '',
+            'bus_mailSubjectTemplate': localStorage.getItem(lsKey('bus_mailSubjectTemplate')) || '',
+            'bus_mailBodyTemplate': localStorage.getItem(lsKey('bus_mailBodyTemplate')) || '',
+  'bus_msgStatus': localStorage.getItem(currentActiveRoom + '_bus_msgStatus') || '{}',
             'bus_bikeGroups': localStorage.getItem(currentActiveRoom + '_bus_bikeGroups') || '[]'
         };
 
@@ -4306,9 +4249,14 @@ function saveGuideName() {
 function saveTemplates() { 
     localStorage.setItem(lsKey('bus_englishTemplate'), document.getElementById('englishTemplate').value); 
     localStorage.setItem(lsKey('bus_chineseTemplate'), document.getElementById('chineseTemplate').value); 
+    localStorage.setItem(lsKey('bus_mailSubjectTemplate'), document.getElementById('mailSubjectTemplate').value); 
+    localStorage.setItem(lsKey('bus_mailBodyTemplate'), document.getElementById('mailBodyTemplate').value); 
     if(msgListGroups.length > 0) refreshDisplay(); 
     syncToServer();
 }
+
+
+
 
 
 
@@ -4713,9 +4661,12 @@ function forceSaveAllData() {
         saveTextInput(); saveGuideName(); saveTimeInput(); checkDateChange();
         localStorage.setItem(lsKey('bus_englishTemplate'), document.getElementById('englishTemplate').value);
         localStorage.setItem(lsKey('bus_chineseTemplate'), document.getElementById('chineseTemplate').value);
+        localStorage.setItem(lsKey('bus_mailSubjectTemplate'), document.getElementById('mailSubjectTemplate').value);
+        localStorage.setItem(lsKey('bus_mailBodyTemplate'), document.getElementById('mailBodyTemplate').value);
         syncToServer();
     } catch (e) { console.log("Safe Save:", e); }
 }
+
 
 
 
