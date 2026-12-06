@@ -842,10 +842,12 @@
       <label class="chk-label"><input type="checkbox" class="criteria" value="JS" onchange="updatePriority(this)"> 잠실</label>
     </div>
 
-    <div class="size-selector" style="background:#eef; margin-top:2px; padding: 2px; font-size: 10px;">
+    <div class="size-selector" style="background:#eef; margin-top:2px; padding: 2px; font-size: 10px; gap: 10px;">
       <label><input type="radio" name="direction" value="front" checked> 앞쪽</label>
       <label><input type="radio" name="direction" value="back"> 뒤쪽</label>
+      <label style="color:#d32f2f; font-weight:900;"><input type="checkbox" id="disableAutoMerge"> 팀 자동합치기 끄기</label>
     </div>
+
   </div>
 </div>
 
@@ -1667,92 +1669,62 @@ document.addEventListener('click', function(e) {
 function combinePhoneAndMessenger(phoneCol, messengerCol) {
 
     let cleanPhoneCol = (phoneCol || "").trim();
-
-    let splitPhone = cleanPhoneCol.split(/[,\/]/);
-
-    let firstPhone = splitPhone[0] ? splitPhone[0].trim() : "";
-
     let cleanMsgCol = (messengerCol || "").trim();
 
-    let lowerMsg = cleanMsgCol.toLowerCase();
+    // 엑셀 열 순서가 [메신저, 전화번호]로 들어온 경우 자동 교정 (A8, A9 등 공백 메신저 대응)
+    const appKeywordRegex = /(whatsapp|line|kakao|talk|wechat|weixin|viber|zalo|微信)/i;
+    let actualPhoneCol = cleanPhoneCol;
+    let actualMsgCol = cleanMsgCol;
 
-    
+    if ((cleanPhoneCol === "" || appKeywordRegex.test(cleanPhoneCol)) && cleanMsgCol !== "" && !appKeywordRegex.test(cleanMsgCol)) {
+        actualPhoneCol = cleanMsgCol;
+        actualMsgCol = cleanPhoneCol;
+    }
+
+    let splitPhone = actualPhoneCol.split(/[,\/]/);
+    let firstPhone = splitPhone[0] ? splitPhone[0].trim() : "";
+    let lowerMsg = actualMsgCol.toLowerCase();
 
     let rawPhoneDigits = firstPhone.replace(/[^0-9]/g, '');
-
     let f_CountryCode = "82"; 
-
     let f_Country = "ETC";
 
-    
-
     for (let len = 4; len >= 1; len--) {
-
         let prefix = rawPhoneDigits.substring(0, len);
-
         if (CONFIG.PHONE_CODES[prefix]) { 
-
             f_CountryCode = prefix; 
-
             f_Country = CONFIG.PHONE_CODES[prefix]; 
-
             break; 
-
         }
-
     }
 
-    
-
-        let targetBody = "";
-
+    let targetBody = "";
     let isMessengerValid = false;
 
-    
-
     if (lowerMsg.includes('whatsapp') || lowerMsg.includes('viber')) {
-
-        targetBody = cleanMsgCol.replace(/[^0-9]/g, '');
-
-        if (targetBody.length > 0) {
-
+        targetBody = actualMsgCol.replace(/[^0-9]/g, '');
+        if (targetBody.length >= 6) {
             isMessengerValid = true;
-
         }
-
     } 
 
-    
-
     if (!isMessengerValid) {
-
         targetBody = rawPhoneDigits;
-
     }
-
-
-    
 
     if (targetBody.startsWith('0')) targetBody = targetBody.substring(1);
 
-    
-
+    // 실제 전화번호 자릿수가 충분할 때만 번호 생성 (빈 칸일 때 '82'만 남는 현상 방지)
     let fullNumber = "";
-
-    if (targetBody.startsWith(f_CountryCode)) {
-
-        fullNumber = targetBody;
-
-    } else {
-
-        fullNumber = f_CountryCode + targetBody;
-
+    if (targetBody.length >= 5) {
+        if (targetBody.startsWith(f_CountryCode)) {
+            fullNumber = targetBody;
+        } else {
+            fullNumber = f_CountryCode + targetBody;
+        }
     }
 
-    
-
-    return { code: f_CountryCode, country: f_Country, fullNumber: fullNumber };
-
+    return { code: f_CountryCode, country: f_Country, fullNumber: fullNumber, messenger: actualMsgCol };
 }
 
 
@@ -2256,9 +2228,9 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
 
 
 
-    let gender = 'N'; 
+        let gender = 'N'; 
 
-    let appType = getMessengerApp(messengerCol);
+    let appType = getMessengerApp(parsedInfo.messenger);
 
     if (note && note.toLowerCase().includes('whatsapp')) { appType = '와'; }
 
@@ -2274,7 +2246,7 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
       id: customId, originalId: originalOrder, name: name, 
       phone: parsedInfo.fullNumber, 
       count: count, location: location, note: note,
-      country: parsedInfo.country, langContext: langContext, gender: gender, appType: appType, messenger: messengerCol, isGrouped: false,
+      country: parsedInfo.country, langContext: langContext, gender: gender, appType: appType, messenger: parsedInfo.messenger, isGrouped: false,
                         paxType: paxType, isStay: isStay, isBoard: isBoard, isSki: isSki, isNoLesson: isNoLesson,
                                                                                     isSancheoneo: !isSkiTour, isHot: isHot, isMoving: isMoving, isChair: isChair, isSightseeing: isSightseeing, isSled: isSled, isShuttle: isShuttle, isBest: isBest, isZip: isZip, zipCount: zipCount, isHanbok: isHanbok, hanbokCount: hanbokCount, isBike: isBike, isJam: isJam, isNami: isNami, isAlpaca: isAlpaca,
  isPetite: isPetite, isItalian: isItalian, isGarden: isGarden, email: emailAddr,
@@ -2303,6 +2275,9 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
 
 function createGroupsFromEntries(entries) {
     let finalGroups = [];
+    const disableMergeEl = document.getElementById('disableAutoMerge');
+    const isAutoMergeDisabled = disableMergeEl ? disableMergeEl.checked : false;
+
     entries.forEach((entry) => {
         if(entry.isGrouped) return;
         let currentGroupMembers = [entry]; entry.isGrouped = true;
@@ -2313,6 +2288,14 @@ function createGroupsFromEntries(entries) {
         }
 
         function isSameGroup(a, b) {
+            // '팀 자동합치기 끄기' 체크 시 모든 행을 개별 팀으로 유지
+            if (isAutoMergeDisabled) return false;
+
+            // 픽업지가 다르면(예: 홍대 vs 명동) 다른 팀으로 처리
+            const aLoc = norm(a.location);
+            const bLoc = norm(b.location);
+            if (aLoc && bLoc && aLoc !== bLoc) return false;
+
             const aPhone = norm(a.phone);
             const bPhone = norm(b.phone);
             const aName  = norm(a.name);
@@ -2324,7 +2307,8 @@ function createGroupsFromEntries(entries) {
             const aMsg   = norm(a.messenger);
             const bMsg   = norm(b.messenger);
 
-            if (aPhone && bPhone && aPhone === bPhone) return true;
+            // 6자리 이상 유효한 번호끼리만 동일 팀 판정
+            if (aPhone.length >= 6 && bPhone.length >= 6 && aPhone === bPhone) return true;
             if (aName  && bName  && aName  === bName)  return true;
             if (aId    && bId    && aId    === bId)    return true;
             if (aMsg && bMsg && aMsg === bMsg) return true;
