@@ -373,13 +373,15 @@
 
   .btn-action:active { transform: scale(0.95); }
 
-  .btn-wa-send { background: #25D366; color: white; }
+    .btn-wa-send { background: #25D366; color: white; }
 
   .btn-wa-send.disabled { background: #ccc; pointer-events: none; }
 
   .btn-copy-body { background: #607d8b; color: white; }
 
   .btn-copy-mail { background: #4fc3f7; color: white; }
+
+  .btn-copy-mail.disabled { background: #ccc; pointer-events: none; }
 
   
 
@@ -1845,10 +1847,24 @@ function sendBulkEmail() {
     const mailSubject = document.getElementById('mailSubjectTemplate').value || "";
     const rawBody = document.getElementById('mailBodyTemplate').value || "";
 
-    const mailtoLink = `mailto:?bcc=${bccString}&subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(rawBody)}`;
+        const mailtoLink = `mailto:?bcc=${bccString}&subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(rawBody)}`;
 
     setTimeout(() => { try { window.location.href = mailtoLink; } catch(e) {} }, 300);
 }
+
+function sendSingleEmail(btn, emailAddr) {
+    if (!emailAddr || !emailAddr.includes('@')) return;
+    saveTemplates();
+
+    const card = btn.closest('.msg-card');
+    const msgBody = card ? card.querySelector('.hidden-msg').textContent : "";
+    const mailSubject = document.getElementById('mailSubjectTemplate').value || "";
+
+    const mailtoLink = `mailto:${encodeURIComponent(emailAddr.trim())}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(msgBody)}`;
+
+    setTimeout(() => { try { window.location.href = mailtoLink; } catch(e) {} }, 300);
+}
+
 
 
 
@@ -3606,9 +3622,15 @@ else {
 
         let encodedText = encodeURIComponent(msgText);
 
-        let waLink = hasPhone ? `https://wa.me/${waNumber}?text=${encodedText}` : '#';
+                let waLink = hasPhone ? `https://wa.me/${waNumber}?text=${encodedText}` : '#';
 
         let waBtnClass = hasPhone ? 'btn-action btn-wa-send' : 'btn-action btn-wa-send disabled';
+
+        let hasEmail = (g.email && g.email.includes('@'));
+        let safeEmail = hasEmail ? g.email.trim().replace(/'/g, "\\'") : '';
+        let mailBtnHtml = hasEmail
+            ? `<div class="btn-action btn-copy-mail" onclick="sendSingleEmail(this, '${safeEmail}')">메일<br>발송</div>`
+            : `<div class="btn-action btn-copy-mail disabled">메일주소<br>없음</div>`;
 
                                 let isContacted = statusData[gid]?.contacted || false; let isConnected = statusData[gid]?.connected || false;
         let memoText = statusData[gid]?.memo !== undefined ? statusData[gid].memo : (g.note || "");
@@ -3749,9 +3771,10 @@ if (g.isJam) extraTags += `<span class="day-tag tag-jam" style="margin-left:5px;
 
 
 
-        <div class="msg-actions">
+                <div class="msg-actions">
         <a href="${waLink}" target="_blank" class="${waBtnClass}">Send<br>WA</a>
         <div class="btn-action btn-copy-body" onclick="copyMessageBody(this)">본문<br>Copy</div>
+        ${mailBtnHtml}
         ${appIconHtml}
     </div>
 
