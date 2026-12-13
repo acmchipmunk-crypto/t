@@ -2074,31 +2074,22 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
 
         if(!customId) customId = originalOrder.toString();
 
-    } else {
+        } else {
 
         customId = parts[0] || originalOrder.toString();
 
         if (isSkiTour) {
-
-             productName = parts[1] || "";
-
-             resNoForOrigin = parts[2] || ""; 
-
-             name = parts[3] || "Guest";
-
-             rawPhone = parts[4] || "";
-
-             messengerCol = parts[5] || "";
-
-             rawLang = parts[7] || "";
-
+             // 새 스키투어 16열 양식 매핑
+             productName = parts[3] || "";
+             resNoForOrigin = parts[4] || ""; 
+             name = parts[6] || "Guest";
+             messengerCol = parts[7] || "";
+             rawPhone = parts[8] || "";
+             rawLang = parts[10] || "";
              count = findCount(parts);
-
              location = findLocation(parts);
-
-             note = parts[10] || "";
-
-                        } else {
+             note = parts[15] || "";
+        } else {
              const isNewFormat = (parts[1] && (parts[1].includes(':') || parts[1].includes('투어') || parts[1].includes('Tour')));
              if (isNewFormat) {
                  productName = parts[1] || "";
@@ -2123,9 +2114,6 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
              }
         }
 
-
-
-
     }
 
 
@@ -2135,30 +2123,45 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
     let optLift = false, optGear = false, optClothes = false, optLesson = false;
 
     if (!headerMap && isSkiTour) {
-
-        if (parts[11] && parseInt(parts[11]) > 0) optLift = true;
-
-        if (parts[12] && parseInt(parts[12]) > 0) optGear = true;
-
-        if (parts[13] && parseInt(parts[13]) > 0) optClothes = true;
-
-        if (parts[14] && parseInt(parts[14]) > 0) optLesson = true;
-
+        if (productName.includes('리프트') && !productName.includes('관광')) optLift = true;
+        if (productName.includes('장비')) optGear = true;
+        if (productName.includes('스키복')) optClothes = true;
+        if (productName.includes('강습')) optLesson = true;
     }
 
 
 
     let paxType = 'General'; let isStay = false; 
 
-        let isBoard = (productName.toLowerCase().includes('board'));
-    let isHot = (productName.toLowerCase().includes('hot')); 
-    let isSki = (line.includes('엘리시안 Ski'));
-    let hasElysianSki = lineLower.includes('엘리시안 ski');
-    let hasElysianBoard = lineLower.includes('엘리시안 snowboard');
-    let hasLesson = lineLower.includes('강습');
+    let pLower = productName.toLowerCase();
+    let isBoard = pLower.includes('board');
+    let isHot = pLower.includes('hot'); 
+    let isSki = pLower.includes('ski');
+    let hasElysianSki = pLower.includes('엘리시안') && pLower.includes('ski');
+    let hasElysianBoard = pLower.includes('엘리시안') && pLower.includes('snowboard');
+    let hasLesson = pLower.includes('강습');
     
-   let isNoLesson = (hasElysianSki || hasElysianBoard) && !hasLesson;
-    
+    let isNoLesson = (hasElysianSki || hasElysianBoard) && !hasLesson;
+
+    // 혼합 상품(Ski/Snowboard) 비고란 인원수 파싱 (예: Ski*1 / Snowboard*1)
+    let skiCount = isSki ? count : 0;
+    let boardCount = isBoard ? count : 0;
+
+    if (isSki && isBoard) {
+        let skiMatch = (note || "").match(/ski\s*\*\s*(\d+)/i);
+        let boardMatch = (note || "").match(/(?:snowboard|board)\s*\*\s*(\d+)/i);
+        
+        if (skiMatch || boardMatch) {
+            skiCount = skiMatch ? parseInt(skiMatch[1], 10) : 0;
+            boardCount = boardMatch ? parseInt(boardMatch[1], 10) : 0;
+            isSki = skiCount > 0;
+            isBoard = boardCount > 0;
+        } else {
+            skiCount = Math.ceil(count / 2);
+            boardCount = count - skiCount;
+        }
+    }
+
     
     let isMoving = (line.includes('무빙') && !line.includes('리프트'));
     let isChair = (productName.includes('리프트') && !productName.includes('관광'));
@@ -2263,7 +2266,8 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
       phone: parsedInfo.fullNumber, 
       count: count, location: location, note: note,
       country: parsedInfo.country, langContext: langContext, gender: gender, appType: appType, messenger: parsedInfo.messenger, isGrouped: false,
-                        paxType: paxType, isStay: isStay, isBoard: isBoard, isSki: isSki, isNoLesson: isNoLesson,
+                              paxType: paxType, isStay: isStay, isBoard: isBoard, isSki: isSki, skiCount: skiCount, boardCount: boardCount, isNoLesson: isNoLesson,
+
                                                                                     isSancheoneo: !isSkiTour, isHot: isHot, isMoving: isMoving, isChair: isChair, isSightseeing: isSightseeing, isSled: isSled, isShuttle: isShuttle, isBest: isBest, isZip: isZip, zipCount: zipCount, isHanbok: isHanbok, hanbokCount: hanbokCount, isBike: isBike, isJam: isJam, isNami: isNami, isAlpaca: isAlpaca,
  isPetite: isPetite, isItalian: isItalian, isGarden: isGarden, email: emailAddr,
 
@@ -2377,10 +2381,29 @@ function createGroupsFromEntries(entries) {
             langContext: rep.langContext, appType: rep.appType, location: rep.location, 
             phone: rep.phone, messenger: rep.messenger, paxType: groupType, 
                         isStay: currentGroupMembers.some(m => m.isStay), 
-            isBoard: currentGroupMembers.some(m => m.isBoard), 
-            memberBoardList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isBoard)),
-                        isSki: currentGroupMembers.some(m => m.isSki),
-            memberSkiList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isSki)),
+                        isBoard: currentGroupMembers.some(m => m.isBoard), 
+            memberBoardList: currentGroupMembers.flatMap(m => {
+                let arr = Array(m.count).fill(false);
+                if (m.isSki && m.isBoard) {
+                    let sCnt = m.skiCount || 0;
+                    let bCnt = m.boardCount || 0;
+                    for (let k = sCnt; k < Math.min(sCnt + bCnt, m.count); k++) arr[k] = true;
+                } else if (m.isBoard) {
+                    arr.fill(true);
+                }
+                return arr;
+            }),
+            isSki: currentGroupMembers.some(m => m.isSki),
+            memberSkiList: currentGroupMembers.flatMap(m => {
+                let arr = Array(m.count).fill(false);
+                if (m.isSki && m.isBoard) {
+                    let sCnt = m.skiCount || 0;
+                    for (let k = 0; k < Math.min(sCnt, m.count); k++) arr[k] = true;
+                } else if (m.isSki) {
+                    arr.fill(true);
+                }
+                return arr;
+            }),
             // [추가] 노강 리스트 처리
             isNoLesson: currentGroupMembers.some(m => m.isNoLesson),
             memberNoLessonList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isNoLesson)),
