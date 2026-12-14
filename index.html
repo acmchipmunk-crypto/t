@@ -240,6 +240,7 @@
 
 /* 수정 코드 */
 .tag-hot { background-color: #ff3d00; border: 1px solid white; font-weight:900; color: black; }
+.tag-full { background-color: #ff3d00; border: 1px solid white; font-weight:900; color: #FFEB3B; }
 .tag-moving { background-color: #fbc02d; border: 1px solid white; font-weight:900; color: black; }
 .tag-shuttle { background-color: #8e8ebf; border: 1px solid white; font-weight:900; color: black; }
 .tag-sled { background-color: #81d4fa; border: 1px solid white; font-weight:900; color: black; }
@@ -1703,12 +1704,16 @@ function combinePhoneAndMessenger(phoneCol, messengerCol) {
     let targetBody = "";
     let isMessengerValid = false;
 
-    if (lowerMsg.includes('whatsapp') || lowerMsg.includes('viber')) {
-        targetBody = actualMsgCol.replace(/[^0-9]/g, '');
-        if (targetBody.length >= 6) {
-            isMessengerValid = true;
+        if (lowerMsg.includes('whatsapp') || lowerMsg.includes('viber')) {
+        let strippedMsg = actualMsgCol.replace(/^(whatsapp|viber)[:\s]*/i, '').trim();
+        if (!/[a-zA-Z가-힣]/.test(strippedMsg)) {
+            targetBody = strippedMsg.replace(/[^0-9]/g, '');
+            if (targetBody.length >= 6) {
+                isMessengerValid = true;
+            }
         }
     } 
+
 
     if (!isMessengerValid) {
         targetBody = rawPhoneDigits;
@@ -2133,11 +2138,12 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
 
     let paxType = 'General'; let isStay = false; 
 
-    let pLower = productName.toLowerCase();
+        let pLower = productName.toLowerCase();
     let isBoard = pLower.includes('board');
     let isHot = pLower.includes('hot'); 
+    let isFull = pLower.includes('all-inclusive') || pLower.includes('all inclusive');
     let isSki = pLower.includes('ski');
-    let hasElysianSki = pLower.includes('엘리시안') && pLower.includes('ski');
+   let hasElysianSki = pLower.includes('엘리시안') && pLower.includes('ski');
     let hasElysianBoard = pLower.includes('엘리시안') && pLower.includes('snowboard');
     let hasLesson = pLower.includes('강습');
     
@@ -2268,7 +2274,8 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
       country: parsedInfo.country, langContext: langContext, gender: gender, appType: appType, messenger: parsedInfo.messenger, isGrouped: false,
                               paxType: paxType, isStay: isStay, isBoard: isBoard, isSki: isSki, skiCount: skiCount, boardCount: boardCount, isNoLesson: isNoLesson,
 
-                                                                                    isSancheoneo: !isSkiTour, isHot: isHot, isMoving: isMoving, isChair: isChair, isSightseeing: isSightseeing, isSled: isSled, isShuttle: isShuttle, isBest: isBest, isZip: isZip, zipCount: zipCount, isHanbok: isHanbok, hanbokCount: hanbokCount, isBike: isBike, isJam: isJam, isNami: isNami, isAlpaca: isAlpaca,
+                                                                                          isSancheoneo: !isSkiTour, isHot: isHot, isFull: isFull, isMoving: isMoving, isChair: isChair, isSightseeing: isSightseeing, isSled: isSled, isShuttle: isShuttle, isBest: isBest, isZip: isZip, zipCount: zipCount, isHanbok: isHanbok, hanbokCount: hanbokCount, isBike: isBike, isJam: isJam, isNami: isNami, isAlpaca: isAlpaca,
+
  isPetite: isPetite, isItalian: isItalian, isGarden: isGarden, email: emailAddr,
 
 
@@ -2410,8 +2417,10 @@ function createGroupsFromEntries(entries) {
             isSancheoneo: rep.isSancheoneo, 
 
 
-                        isHot: currentGroupMembers.some(m => m.isHot),
+                                    isHot: currentGroupMembers.some(m => m.isHot),
             memberHotList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isHot)),
+            isFull: currentGroupMembers.some(m => m.isFull),
+            memberFullList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isFull)),
             isBest: currentGroupMembers.some(m => m.isBest),
             memberBestList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isBest)),
             isMoving: currentGroupMembers.some(m => m.isMoving),
@@ -2578,108 +2587,8 @@ function runAI() {
 
     checkRailbikeMode(raw);
 
-    raw = raw.replace(/"([^"]*)"/g, (match, p1) => p1.replace(/[\r\n\t]+/g, ' '));
-
-
-    const direction = document.querySelector('input[name="direction"]:checked').value;
-
-
-            let rawLines = raw.trim().split('\n');
-    let lines = [];
-    let tempLine = "";
-    for (let i = 0; i < rawLines.length; i++) {
-        let l = rawLines[i];
-                let isNewRow = l.includes('\t') || l.match(/\s{2,}/) || l.trim() === '' || /^(no\.|total|엑셀|탑승체크|링크 만료|🚨|\d+|[a-z가-힣]+:)/i.test(l.trim());
-
-        
-        if (/^\d{4}-\d{2}-\d{2}/.test(l.trim())) {
-            isNewRow = false;
-        }
-        // 이 줄 위에 넣으세요
-        if (isNewRow) {
-            if (tempLine) lines.push(tempLine);
-            tempLine = l;
-        } else {
-            if (tempLine) tempLine += " " + l.trim();
-            else tempLine = l;
-        }
-    }
-    if (tempLine) lines.push(tempLine);
-
-
-    const rawLower = raw.toLowerCase();
-
-
-    const isGlobalSki = rawLower.includes('ski') || rawLower.includes('snowboard') || rawLower.includes('스키') || rawLower.includes('스노우');
-
-
-
-    let headerMap = null;
-
-    let startLineIdx = 0;
-
-
-
-    for (let k = 0; k < Math.min(lines.length, 5); k++) {
-
-        let checkLine = lines[k].trim();
-
-        if(!checkLine) continue;
-
-        let headerParts = checkLine.split(/\t+/).map(h => h.trim());
-
-        if (headerParts.length < 2) headerParts = checkLine.split(/\s{2,}/).map(h => h.trim());
-
-        const idxNo = headerParts.findIndex(p => p === 'No.' || p === 'NO.');
-
-        const idxRes = headerParts.findIndex(p => p.includes('예약번호') || p.includes('Order'));
-
-
-
-        if (idxNo !== -1 && idxRes !== -1) {
-
-            headerMap = {
-
-                no: idxNo,
-
-                resNo: idxRes,
-
-                product: headerParts.findIndex(p => p.includes('행사명') || p.includes('상품') || p.includes('Product')),
-
-                            name: headerParts.findIndex(p => p.includes('예약자') || p.includes('이름') || p.includes('Name')),
-
-            phone: headerParts.findIndex(p => p.includes('핸드폰') || p.includes('전화') || p.includes('연락처') || p.includes('Phone')),
-
-            messenger: headerParts.findIndex(p => p.includes('메신저') || p.includes('카톡') || p.includes('Messenger') || p.includes('연락가능APP') || p.includes('앱')),
-
-            note: headerParts.findIndex(p => p.includes('비고') || p.includes('요청') || p.includes('Note') || p.includes('note'))
-
-        };
-
-
-            startLineIdx = k + 1; 
-
-            break; 
-
-        }
-
-    }
-
-
-
-    let entries = []; let originalOrder = 1;
-
-    for (let i = startLineIdx; i < lines.length; i++) {
-
-        let line = lines[i];
-
-        if (!line.trim()) continue;
-
-        const parsed = parseRawDataLine(line, originalOrder, isGlobalSki, headerMap);
-
-        if(parsed) { entries.push(parsed); originalOrder++; }
-
-    }
+        const direction = document.querySelector('input[name="direction"]:checked').value;
+    let entries = parseRawTextToEntries(raw, 1);
 
 
 
@@ -2729,7 +2638,8 @@ function runAI() {
                                                 let individualBoard = (grp.memberBoardList && grp.memberBoardList[i]) ? true : false;
                 let individualSki = (grp.memberSkiList && grp.memberSkiList[i]) ? true : false;
                 let individualNoLesson = (grp.memberNoLessonList && grp.memberNoLessonList[i]) ? true : false;
-                                let individualHot = (grp.memberHotList && grp.memberHotList[i]) ? true : false;
+                                                let individualHot = (grp.memberHotList && grp.memberHotList[i]) ? true : false;
+                let individualFull = (grp.memberFullList && grp.memberFullList[i]) ? true : false;
                 let individualBest = (grp.memberBestList && grp.memberBestList[i]) ? true : false;
 
                 let individualMoving = (grp.memberMovingList && grp.memberMovingList[i]) ? true : false;
@@ -2752,7 +2662,8 @@ function runAI() {
                     isBoard: individualBoard,
                     isSki: individualSki,
                     isNoLesson: individualNoLesson,
-                    isHot: individualHot, 
+                                        isHot: individualHot, 
+                    isFull: individualFull,
                     isBest: individualBest,
 
                     isMoving: individualMoving, 
@@ -3197,7 +3108,8 @@ function renderSeatContent(el, data, num, busNum) {
         tagsHtml += `<div class="ski-mark"></div>`;
     }
 
-    if (data.isHot) tagsHtml += `<span class="day-tag tag-hot">H</span>`;
+        if (data.isHot) tagsHtml += `<span class="day-tag tag-hot">H</span>`;
+    if (data.isFull) tagsHtml += `<span class="day-tag tag-full">P</span>`;
 if (data.isBest) tagsHtml += `<span class="day-tag tag-best">노리</span>`;
 if (data.isMoving) tagsHtml += `<span class="day-tag tag-moving">무</span>`;
 
@@ -3832,11 +3744,12 @@ function getAppIconHtml(rawMsg, appType, encodedText, fullPhone) {
 
     } else {
 
-        if (lower.includes('whatsapp')) { 
+                if (lower.includes('whatsapp')) { 
 
-            appClass = 'logo-wa'; appName = 'WA'; copyValue = rawMsg.replace(/[^0-9]/g, ''); 
+            appClass = 'logo-wa'; appName = 'WA'; copyValue = rawMsg.replace(/^whatsapp[:\s]*/i, '').trim(); 
 
         }
+
 
         else if (lower.includes('line')) { 
 
@@ -3972,8 +3885,7 @@ function manualAddGroup() {
 
             color: '#e0e0e0', textClass: 'neutral-text', subInfo: '현장',
 
-            isSancheoneo: isSancheoneoMode, isHot: false, email: "",
-
+                        isSancheoneo: isSancheoneoMode, isHot: false, isFull: false, email: "",
                         originTag: "(현)", 
 
             options: { lift: false, gear: false, clothes: false, lesson: false },
@@ -4085,15 +3997,103 @@ function manualDelGroup() {
     refreshDisplay();
 }
 
-function splitMergedBatchText(text) {
-    let normalized = text.replace(/\r\n?/g, '\n').trim();
-    if (!normalized) return [];
+function normalizeMergedRowToTabs(line) {
+    if (line.includes('\t') || line.match(/\s{2,}/)) return line;
 
-    // 탭이나 다중 공백이 없는 한 덩어리 명단일 경우:
-    // 1) "확인완료" 뒤에 이어지는 예약번호(예: HAV142082, 20261214)를 구분자로 추출
-    // 2) 다음 행 시작 패턴(예: "14G-261214-01확인완료...") 앞에서 행을 분리
-    let splitByNextRow = normalized.replace(
-        /([^\s]+)\s*(?=\d+[A-Z0-9]*-\d{6}-\d+\s*확인완료)/g,
+    // 1. 앞부분: 번호 + 그룹코드 + 상태(확인완료 등) 분리
+    let headMatch = line.match(/^(\d+)\s*([A-Z0-9]+-\d{6}-\d+)\s*(확인완료|예약확정|대기|취소)\s*(.+)$/i);
+    if (!headMatch) return line;
+
+    let col0 = headMatch[1];
+    let col1 = headMatch[2];
+    let col2 = headMatch[3];
+    let rest = headMatch[4];
+
+    // 2. 뒷부분: 언어(Chinese/English 등) 기준 분리
+    let langMatch = rest.match(/(Chinese|English|Korean|Japanese|중국어|영어|한국어|일본어)/i);
+    let col10 = "", col11 = "", col12 = "", col13 = "", col14 = "", col15 = "";
+    let beforeLang = rest;
+
+    if (langMatch) {
+        col10 = langMatch[1];
+        let langIdx = rest.indexOf(langMatch[0]);
+        beforeLang = rest.slice(0, langIdx);
+        let afterLang = rest.slice(langIdx + langMatch[0].length).trim();
+
+        // 날짜/시간 분리 (예: 2026-12-14 (월) 08:00) -> 인원수 숫자와 합쳐지는 현상 방지
+        let dateMatch = afterLang.match(/(\d{4}-\d{2}-\d{2}\s*\([^\)]+\)\s*\d{2}:\d{2})/);
+        if (dateMatch) {
+            col13 = dateMatch[1];
+            let dIdx = afterLang.indexOf(dateMatch[0]);
+            col11 = afterLang.slice(0, dIdx).trim();
+            let afterDate = afterLang.slice(dIdx + dateMatch[0].length).trim();
+
+            let locMatch = afterDate.match(/^(홍대(?:\([^\)]+\))?|명동(?:\([^\)]+\))?|동대문(?:\([^\)]+\))?|강남(?:\([^\)]+\))?|잠실(?:\([^\)]+\))?)/);
+            if (locMatch) {
+                col14 = locMatch[1];
+                col15 = afterDate.slice(locMatch[0].length).trim();
+            } else {
+                col14 = afterDate;
+            }
+        } else {
+            col11 = afterLang;
+        }
+    }
+
+    // 3. 중간부분: 이메일 분리 및 전화번호 뒤 소수점(1.4 등) 제거
+    let col3 = "", col4 = "", col5 = "", col6 = "", col7 = "", col8 = "", col9 = "";
+    let beforeEmail = beforeLang;
+    let emailMatch = beforeLang.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
+    if (emailMatch) {
+        col9 = emailMatch[1];
+        beforeEmail = beforeLang.slice(0, beforeLang.indexOf(emailMatch[0])).trim();
+        beforeEmail = beforeEmail.replace(/(\d+\.\d+)$/, '').trim();
+    }
+
+    // 4. 메신저 + 전화번호 분리
+    let beforeMsg = beforeEmail;
+    let msgMatch = beforeEmail.match(/((?:WhatsApp|Whatsapp|LINE|Line|Kakao(?:Talk)?|WeChat|Weixin|Viber|Zalo|微信)\s*:\s*)(.+)$/i);
+    if (msgMatch) {
+        beforeMsg = beforeEmail.slice(0, beforeEmail.indexOf(msgMatch[0])).trim();
+        let msgPrefix = msgMatch[1];
+        let msgAndPhone = msgMatch[2].trim();
+
+        let phoneMatch = msgAndPhone.match(/(\+\d{1,4}[-\s]?\d[\d\s-]{5,}|\d{2,4}-\d{3,4}-\d{4})$/);
+        if (phoneMatch) {
+            col8 = phoneMatch[1].trim();
+            col7 = (msgPrefix + msgAndPhone.slice(0, msgAndPhone.lastIndexOf(phoneMatch[1])).trim()).trim();
+        } else {
+            col7 = (msgPrefix + msgAndPhone).trim();
+        }
+    } else {
+        let phoneOnlyMatch = beforeEmail.match(/(\+\d{1,4}[-\s]?\d[\d\s-]{5,}|\d{2,4}-\d{3,4}-\d{4})$/);
+        if (phoneOnlyMatch) {
+            col8 = phoneOnlyMatch[1].trim();
+            beforeMsg = beforeEmail.slice(0, beforeEmail.lastIndexOf(phoneOnlyMatch[1])).trim();
+        }
+    }
+
+    // 5. 상품명 + 예약번호 + 예약처 + 예약자 이름 분리
+    let agencyRegex = /([A-Z]{1,4}\d{5,}|\d{8,})\s*(KLOOK|KKDAY|TRIP\.COM|TRIP|GYG|GETYOURGUIDE|QIKE|奇客旅游|奇客旅行|TRAZY|HOLIDAY|CTRIP|携程|현장|ETC)\s*(.*)$/i;
+    let agencyMatch = beforeMsg.match(agencyRegex);
+    if (agencyMatch) {
+        col3 = beforeMsg.slice(0, beforeMsg.indexOf(agencyMatch[0])).trim();
+        col4 = agencyMatch[1].trim();
+        col5 = agencyMatch[2].trim();
+        col6 = agencyMatch[3].trim();
+    } else {
+        col3 = beforeMsg;
+    }
+
+    return [col0, col1, col2, col3, col4, col5, col6, col7, col8, col9, col10, col11, col12, col13, col14, col15].join('\t');
+}
+
+function parseRawTextToEntries(rawText, startOrder) {
+    let raw = rawText.replace(/"([^"]*)"/g, (match, p1) => p1.replace(/[\r\n\t]+/g, ' '));
+
+    // 한 줄에 여러 팀이 줄바꿈 없이 이어 붙은 경우 행 분리
+    let splitByNextRow = raw.trim().replace(
+        /([^\s\n])\s*(?=\d+\s*[A-Z0-9]+-\d{6}-\d+\s*(?:확인완료|예약확정|대기|취소))/g,
         '$1\n'
     );
 
@@ -4119,52 +4119,69 @@ function splitMergedBatchText(text) {
     }
     if (tempLine) lines.push(tempLine);
 
-    return lines.map(line => {
-        // 탭이나 다중 공백이 없는 붙여넣기 한 줄 데이터에 필드 경계(탭)를 보완
-        if (!line.includes('\t') && !line.match(/\s{2,}/)) {
-            let fixed = line;
-            // 앞쪽 번호/상태/상품명/예약번호/예약처 분리
-            fixed = fixed.replace(/^(\d+[A-Z0-9]*-\d{6}-\d+)(확인완료)(.+)$/, '$1\t$2\t$3');
-            fixed = fixed.replace(/(확인완료)(\[[^\]]+\]\s*-[^\s]+[^\s]*\s*데이투어\([^\)]+\))/, '$1\t$2\t');
-            fixed = fixed.replace(/\t([A-Z]{2,}\d{4,}|\d{8,})(KLOOK|KKDAY|TRIP|GYG|QIKE|TRAZY|HOLIDAY)/i, '\t$1\t$2\t');
-            // 메신저/연락처/이메일/언어/인원/시간/픽업지 경계 보완
-            fixed = fixed.replace(/(WhatsApp:\s*\d+(?:\s*\d{2,4}-\d{3,4}-\d{4})?)/i, '\t$1\t');
-            fixed = fixed.replace(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/, '\t$1\t');
-            fixed = fixed.replace(/(Chinese|English|Korean|Japanese)/i, '\t$1\t');
-            fixed = fixed.replace(/(성인\s*\d+)/, '\t$1\t');
-            fixed = fixed.replace(/(\d{4}-\d{2}-\d{2}\s*\([^\)]+\)\s*\d{2}:\d{2})/, '\t$1\t');
-            return fixed.replace(/\t+/g, '\t').trim();
+    lines = lines.map(l => normalizeMergedRowToTabs(l));
+
+    const rawLower = raw.toLowerCase();
+    const isGlobalSki = rawLower.includes('ski') || rawLower.includes('snowboard') || rawLower.includes('스키') || rawLower.includes('스노우');
+
+    let headerMap = null;
+    let startLineIdx = 0;
+
+    for (let k = 0; k < Math.min(lines.length, 5); k++) {
+        let checkLine = lines[k].trim();
+        if (!checkLine) continue;
+        let headerParts = checkLine.split(/\t+/).map(h => h.trim());
+        if (headerParts.length < 2) headerParts = checkLine.split(/\s{2,}/).map(h => h.trim());
+        const idxNo = headerParts.findIndex(p => p === 'No.' || p === 'NO.');
+        const idxRes = headerParts.findIndex(p => p.includes('예약번호') || p.includes('Order'));
+
+        if (idxNo !== -1 && idxRes !== -1) {
+            headerMap = {
+                no: idxNo,
+                resNo: idxRes,
+                product: headerParts.findIndex(p => p.includes('행사명') || p.includes('상품') || p.includes('Product')),
+                name: headerParts.findIndex(p => p.includes('예약자') || p.includes('이름') || p.includes('Name')),
+                phone: headerParts.findIndex(p => p.includes('핸드폰') || p.includes('전화') || p.includes('연락처') || p.includes('Phone')),
+                messenger: headerParts.findIndex(p => p.includes('메신저') || p.includes('카톡') || p.includes('Messenger') || p.includes('연락가능APP') || p.includes('앱')),
+                note: headerParts.findIndex(p => p.includes('비고') || p.includes('요청') || p.includes('Note') || p.includes('note'))
+            };
+            startLineIdx = k + 1;
+            break;
         }
-        return line;
-    });
+    }
+
+    let entries = [];
+    let originalOrder = startOrder || 1;
+    for (let i = startLineIdx; i < lines.length; i++) {
+        let line = lines[i];
+        if (!line.trim()) continue;
+        const parsed = parseRawDataLine(line, originalOrder, isGlobalSki, headerMap);
+        if (parsed) {
+            entries.push(parsed);
+            originalOrder++;
+        }
+    }
+    return entries;
 }
 
 function manualBatchAdd() {
     let rawBatch = document.getElementById('manualBatchData').value.trim();
     if (!rawBatch) return;
 
-    rawBatch = rawBatch.replace(/"([^"]*)"/g, (match, p1) => p1.replace(/[\r\n\t]+/g, ' '));
-
-    const rawLower = rawBatch.toLowerCase();
-    const isGlobalSki = rawLower.includes('ski') || rawLower.includes('snowboard') || rawLower.includes('스키') || rawLower.includes('스노우');
-
-    const lines = splitMergedBatchText(rawBatch);
-
-    let entries = [];
     let startIdx = (msgListGroups.length > 0) ? msgListGroups.length + 1 : 1;
-
-    lines.forEach((line, i) => {
-        if (!line.trim()) return;
-        const parsed = parseRawDataLine(line, startIdx + i, isGlobalSki, null);
-        if (parsed) entries.push(parsed);
-    });
-
+    let entries = parseRawTextToEntries(rawBatch, startIdx);
     if (entries.length === 0) return;
 
     const newGroups = createGroupsFromEntries(entries);
     const busSizeVal = document.querySelector('input[name="busSize"]:checked').value;
     const isFit = (busSizeVal === 'FIT');
     const busSize = isFit ? (currentSeatMap1.length - 1) : parseInt(busSizeVal);
+
+    if (currentSeatMap1.length === 0 && !isFit) {
+        currentSeatMap1 = new Array(busSize + 1).fill(null);
+        currentSeatMap2 = new Array(busSize + 1).fill(null);
+    }
+
     const seatSequence = generateSeatSequence(999, busSize, isFit);
 
     newGroups.forEach(grp => {
@@ -4172,6 +4189,7 @@ function manualBatchAdd() {
         setGroupMeta(grp);
         msgListGroups.push(grp);
         let seatedCount = 0;
+
         if (grp.paxType === 'D2' || grp.paxType === 'D3') {
             toggleMap2(true);
             if (!grp.isStay) {
@@ -4187,17 +4205,35 @@ function manualBatchAdd() {
             for (let sNum of seatSequence) {
                 if (seatedCount >= grp.count) break;
                 if (currentSeatMap1[sNum] === null) {
-                    currentSeatMap1[sNum] = { ...grp };
+                    let seatObj = {
+                        ...grp,
+                        isBoard: (grp.memberBoardList && grp.memberBoardList[seatedCount]) ? true : false,
+                        isSki: (grp.memberSkiList && grp.memberSkiList[seatedCount]) ? true : false,
+                        isNoLesson: (grp.memberNoLessonList && grp.memberNoLessonList[seatedCount]) ? true : false,
+                                                isHot: (grp.memberHotList && grp.memberHotList[seatedCount]) ? true : false,
+                        isFull: (grp.memberFullList && grp.memberFullList[seatedCount]) ? true : false,
+                        isBest: (grp.memberBestList && grp.memberBestList[seatedCount]) ? true : false,
+                       isMoving: (grp.memberMovingList && grp.memberMovingList[seatedCount]) ? true : false,
+                        isShuttle: (grp.memberShuttleList && grp.memberShuttleList[seatedCount]) ? true : false,
+                        isSled: (grp.memberSledList && grp.memberSledList[seatedCount]) ? true : false,
+                        isSightseeing: (grp.memberSightseeingList && grp.memberSightseeingList[seatedCount]) ? true : false,
+                        isZip: (grp.memberZipList && grp.memberZipList[seatedCount]) ? true : false,
+                        isHanbok: (grp.memberHanbokList && grp.memberHanbokList[seatedCount]) ? true : false,
+                        isBike: (grp.memberBikeList && grp.memberBikeList[seatedCount]) ? true : false,
+                        isJam: (grp.memberJamList && grp.memberJamList[seatedCount]) ? true : false
+                    };
+                    currentSeatMap1[sNum] = seatObj;
+
                     if (grp.paxType === 'General') {
                         if (currentSeatMap2[sNum] === null) {
-                            let cloned = { ...grp };
+                            let cloned = { ...seatObj };
                             cloned.color = '#e0e0e0';
                             cloned.isSynced = true;
                             currentSeatMap2[sNum] = cloned;
                         } else {
                             for (let i of seatSequence) {
                                 if (currentSeatMap2[i] === null) {
-                                    let cloned = { ...grp };
+                                    let cloned = { ...seatObj };
                                     cloned.color = '#e0e0e0';
                                     cloned.isSynced = true;
                                     currentSeatMap2[i] = cloned;
