@@ -4000,14 +4000,16 @@ function manualDelGroup() {
 function normalizeMergedRowToTabs(line) {
     if (line.includes('\t') || line.match(/\s{2,}/)) return line;
 
-    // 1. 앞부분: 번호 + 그룹코드 + 상태(확인완료 등) 분리
-    let headMatch = line.match(/^(\d+)\s*([A-Z0-9]+-\d{6}-\d+)\s*(확인완료|예약확정|대기|취소)\s*(.+)$/i);
+    // 1. 앞부분: 번호(알파벳 제거) + 그룹코드 + 상태(확인완료 등) 분리
+    let headMatch = line.match(/^([A-Za-z]?\d+)\s*([A-Z0-9]+-\d{6}-\d+)\s*(확인완료|예약확정|대기|취소)\s*(.+)$/i);
     if (!headMatch) return line;
 
-    let col0 = headMatch[1];
+    let col0 = headMatch[1].replace(/^[A-Za-z]+/, '');
     let col1 = headMatch[2];
     let col2 = headMatch[3];
     let rest = headMatch[4];
+
+
 
     // 2. 뒷부분: 언어(Chinese/English 등) 기준 분리
     let langMatch = rest.match(/(Chinese|English|Korean|Japanese|중국어|영어|한국어|일본어)/i);
@@ -4050,15 +4052,16 @@ function normalizeMergedRowToTabs(line) {
         beforeEmail = beforeEmail.replace(/(\d+\.\d+)$/, '').trim();
     }
 
-    // 4. 메신저 + 전화번호 분리
+        // 4. 메신저 + 전화번호 분리
     let beforeMsg = beforeEmail;
-    let msgMatch = beforeEmail.match(/((?:WhatsApp|Whatsapp|LINE|Line|Kakao(?:Talk)?|WeChat|Weixin|Viber|Zalo|微信)\s*:\s*)(.+)$/i);
+    let msgMatch = beforeEmail.match(/((?:WhatsApp|Whatsapp|LINE|Line|Kakao(?:Talk)?|WeChat|Weixin|Viber|Zalo|微信)(?:\s*[:\/]\s*|\s+))(.+)$/i);
+    let phoneRegex = /((?:\+(?:886|852|853|65|60|61|62|63|64|66|81|82|84|86|91|44|49|33|39|34|1|7)|(?:886|852|853|65|60|61|62|63|64|66|81|82|84|86|91|44|49|33|39|34))-\d{6,12}|\+\d{1,4}[-\s]?\d[\d\s-]{5,}|\d{2,4}-\d{3,4}-\d{4})$/;
     if (msgMatch) {
         beforeMsg = beforeEmail.slice(0, beforeEmail.indexOf(msgMatch[0])).trim();
         let msgPrefix = msgMatch[1];
         let msgAndPhone = msgMatch[2].trim();
 
-        let phoneMatch = msgAndPhone.match(/(\+\d{1,4}[-\s]?\d[\d\s-]{5,}|\d{2,4}-\d{3,4}-\d{4})$/);
+        let phoneMatch = msgAndPhone.match(phoneRegex);
         if (phoneMatch) {
             col8 = phoneMatch[1].trim();
             col7 = (msgPrefix + msgAndPhone.slice(0, msgAndPhone.lastIndexOf(phoneMatch[1])).trim()).trim();
@@ -4066,12 +4069,13 @@ function normalizeMergedRowToTabs(line) {
             col7 = (msgPrefix + msgAndPhone).trim();
         }
     } else {
-        let phoneOnlyMatch = beforeEmail.match(/(\+\d{1,4}[-\s]?\d[\d\s-]{5,}|\d{2,4}-\d{3,4}-\d{4})$/);
+        let phoneOnlyMatch = beforeEmail.match(phoneRegex);
         if (phoneOnlyMatch) {
             col8 = phoneOnlyMatch[1].trim();
             beforeMsg = beforeEmail.slice(0, beforeEmail.lastIndexOf(phoneOnlyMatch[1])).trim();
         }
     }
+
 
     // 5. 상품명 + 예약번호 + 예약처 + 예약자 이름 분리
     let agencyRegex = /([A-Z]{1,4}\d{5,}|\d{8,})\s*(KLOOK|KKDAY|TRIP\.COM|TRIP|GYG|GETYOURGUIDE|QIKE|奇客旅游|奇客旅行|TRAZY|HOLIDAY|CTRIP|携程|현장|ETC)\s*(.*)$/i;
@@ -4093,9 +4097,9 @@ function parseRawTextToEntries(rawText, startOrder) {
 
     // 한 줄에 여러 팀이 줄바꿈 없이 이어 붙은 경우 행 분리
     let splitByNextRow = raw.trim().replace(
-        /([^\s\n])\s*(?=\d+\s*[A-Z0-9]+-\d{6}-\d+\s*(?:확인완료|예약확정|대기|취소))/g,
-        '$1\n'
-    );
+        /([A-Za-z]?\d+\s*[A-Z0-9]+-\d{6}-\d+\s*(?:확인완료|예약확정|대기|취소))/g,
+        '\n$1'
+    ).trim();
 
     let rawLines = splitByNextRow.split('\n');
     let lines = [];
@@ -4103,11 +4107,8 @@ function parseRawTextToEntries(rawText, startOrder) {
 
     for (let i = 0; i < rawLines.length; i++) {
         let l = rawLines[i];
-        let isNewRow = l.includes('\t') || l.match(/\s{2,}/) || l.trim() === '' || /^(no\.|total|엑셀|탑승체크|링크 만료|🚨|\d+|[a-z가-힣]+:)/i.test(l.trim());
+        let isNewRow = l.includes('\t') || l.match(/\s{2,}/) || l.trim() === '' || /^(no\.|total|엑셀|탑승체크|링크 만료|🚨|[A-Za-z]?\d+|[a-z가-힣]+:)/i.test(l.trim());
 
-        if (/^\d{4}-\d{2}-\d{2}/.test(l.trim())) {
-            isNewRow = false;
-        }
 
         if (isNewRow) {
             if (tempLine) lines.push(tempLine);
