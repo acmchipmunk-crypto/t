@@ -2280,15 +2280,17 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
 
 
 
-            originTag: originTag, 
+                  originTag: originTag, 
 
       resNo: resNoForOrigin,
 
       productName: productName,
 
+      rawOptionText: [productName, parts[12] || "", note].join(' '),
 
       options: { lift: optLift, gear: optGear, clothes: optClothes, lesson: optLesson }
     };
+
 
 
 
@@ -2469,9 +2471,10 @@ function createGroupsFromEntries(entries) {
 
                         email: rep.email,
 
-            originTag: combinedOrigin, 
+                        originTag: combinedOrigin, 
             resNo: rep.resNo,
             productName: rep.productName,
+            fullOptionText: currentGroupMembers.map(m => m.rawOptionText || "").join(' '),
             options: { lift: gLift, gear: gGear, clothes: gClothes, lesson: gLesson },
             isBoarded: false,
             offOptions: [],
@@ -3388,162 +3391,183 @@ else {
         }
 
 
-        let userPlace = (g.langContext === 'CN') ? userPlaceCN : userPlaceEN;
+                let userPlace = (g.langContext === 'CN') ? userPlaceCN : userPlaceEN;
         let baseTemplate = (g.langContext === 'CN') ? chnTemplate : engTemplate;
-        
-        // --- 1. 조건부 발송 변수 세팅 ---
-        
-                // [신발] 스키/보드 손님 확인 링크
-        let varShoe = "";
-        if ((g.isSki || g.isBoard) && g.paxType !== 'D2' && g.paxType !== 'D3') {
-            if (g.langContext === 'CN') {
-                varShoe = "\n\n👟 請確認您的鞋子尺寸 (毫米):\nhttps://acmchipmunk-crypto.github.io/t/s.html";
-            } else {
-                varShoe = "\n\n👟 You must check your shoe size (millimeter):\nhttps://acmchipmunk-crypto.github.io/t/s.html";
-            }
-        }
 
-        // [보드] 스노우보드 손님용 부츠 영상
-        let varBoard = "";
-        if (g.isBoard && g.paxType !== 'D2' && g.paxType !== 'D3') {
-            if (g.langContext === 'CN') {
-                varBoard = `\n\n📺 如何穿單板滑雪鞋:\n${CONFIG.BOOTS_YOUTUBE}`;
-            } else {
-                varBoard = `\n\n📺 How to wear Snowboard boots:\n${CONFIG.BOOTS_YOUTUBE}`;
-            }
-        }
-
-        // [바이크] 레일바이크 미지정 손님 (조인 안내)
-        let varBike = "";
-        if (rawData.includes('강촌') || rawData.includes('가평')) {
-            if (!g.isBike) {
-                if (g.langContext === 'CN') {
-                    varBike = "\n*无指定自行车，将与其他队伍共乘";
-                } else {
-                    varBike = "\n*No designated bike. You may share with others";
-                }
-            }
-        }
-
-        // [짐] FIT 모드 큰 짐 경고
-        let varLuggage = "";
-        if (isFit) {
-            if (g.langContext === 'CN') {
-                varLuggage = "\n*大件行李和婴儿车不允许携带。";
-            } else {
-                varLuggage = "\n*Large luggage and strollers are not allowed.";
-            }
-        }
-        
-        // [Day1] Day 1 전용 안내
-        let varDay1 = "";
-        if (g.paxType === 'D1') {
-            if (g.langContext === 'CN') {
-                varDay1 = "\n*(Day1) 今天的行程结束后，大巴将返回首尔。";
-            } else {
-                varDay1 = "\n*(Day1) After today's tour, the bus will return to Seoul.";
-            }
-        }
-
-                // [Day2] Day 2, Day 3 복귀/숙박 손님 전용 안내
-        let varDay2 = "";
         if (g.paxType === 'D2' || g.paxType === 'D3') {
-            let dayLabel = (g.paxType === 'D3') ? "Day 3" : "Day 2";
-            if (g.langContext === 'CN') {
-                if (g.isStay) {
-                    varDay2 = `\n\n🌙 续住 (Stay)\n📍 No Bus (Enjoy Skiing!)`;
-                } else {
-                    varDay2 = `\n\n🌙 ${dayLabel} 归程 Return\n1. 出发 Departure (17:00)\n📍 综合售票处旁 巴士停车场`;
-                }
-            } else {
-                if (g.isStay) {
-                    varDay2 = `\n\n🌙 Stay Guest\n📍 No Bus (Enjoy Skiing!)`;
-                } else {
-                    varDay2 = `\n\n🌙 ${dayLabel} Return\n1. Departure (17:00)\n📍 Bus Parking Lot next to Ticket Office`;
-                }
-            }
-        }
+            const optText = ((g.fullOptionText || "") + " " + (g.productName || "") + " " + (g.note || "")).toLowerCase();
+            const hasFullGear = g.isFull || optText.includes('all-inclusive') || optText.includes('all inclusive') || optText.includes('풀패키지');
+            const hasLift = optText.includes('리프트') || optText.includes('무빙') || optText.includes('lift') || optText.includes('moving') || hasFullGear;
+            const hasHelmet = hasFullGear || optText.includes('헬멧') || optText.includes('helmet');
+            const hasProtect = hasFullGear || optText.includes('보호대') || optText.includes('보호구') || optText.includes('protective');
+            const hasClothes = optText.includes('스키복') || optText.includes('의류') || optText.includes('clothes') || hasFullGear;
+            const hasEquip = optText.includes('장비') || optText.includes('equipment') || hasFullGear;
 
-                let varNami = "";
-        if (g.isNami) {
             if (g.langContext === 'CN') {
-                varNami = "\n🚢 南怡岛指南与地图：https://acmchipmunk-crypto.github.io/t/N.jpg";
-            } else {
-                varNami = "\n🚢 Nami Island Guide & Map: https://acmchipmunk-crypto.github.io/t/N.jpg";
-            }
-        }
+                msgText =
+`我是明天的導遊 Mr.shin
+家庭号(${g.repNum})
+座位(${seatStr})
 
-        let varAlpaca = "";
-        if (g.isAlpaca) {
-            if (g.langContext === 'CN') {
-                varAlpaca = "\n🦙 羊驼乐园指南：https://acmchipmunk-crypto.github.io/t/A.jpg";
-            } else {
-                varAlpaca = "\n🦙 Alpaca World Guide: https://acmchipmunk-crypto.github.io/t/A.jpg";
-            }
-        }
+請大家明天早上退房後，9點40分在大廳集合。
 
-        let varPetite = "";
-        if (g.isPetite) {
-            if (g.langContext === 'CN') {
-                varPetite = "\n🇫🇷 小法国村信息：https://acmchipmunk-crypto.github.io/t/F.png";
+請確認您是否需要以下項目，並告訴我：
+A. 纜車 7小時 (${hasLift ? '已包含' : '6萬'})
+B. 安全帽 (${hasHelmet ? '已包含' : '2萬'})
+C. 護具一套 (${hasProtect ? '已包含' : '1.5萬'})
+D. 滑雪服 (${hasClothes ? '已包含' : '2萬'})
+E. 裝備 (${hasEquip ? '已包含' : '3萬'})
+確認沒問題的話，請回覆 (ok)`;
             } else {
-                varPetite = "\n🇫🇷 Petite France Info: https://acmchipmunk-crypto.github.io/t/F.png";
-            }
-        }
+                msgText =
+`Hello, I am your guide for tomorrow, Mr. Shin.
+Group number (${g.repNum})
+Seat number(${seatStr})
 
-        let varItalian = "";
-        if (g.isItalian) {
-            if (g.langContext === 'CN') {
-                varItalian = "\n🇮🇹 意大利村信息：https://acmchipmunk-crypto.github.io/t/I.png";
-            } else {
-                varItalian = "\n🇮🇹 Italian Village Info: https://acmchipmunk-crypto.github.io/t/I.png";
-            }
-        }
+Please check out tomorrow morning and meet at the lobby by 9:40 AM.
 
-                        let varGarden = "";
-        if (g.isGarden) {
-            if (g.langContext === 'CN') {
-                varGarden = "\n🌺 晨静树木园：https://acmchipmunk-crypto.github.io/t/s.png";
-            } else {
-                varGarden = "\n🌺 Garden of Morning Calm: https://acmchipmunk-crypto.github.io/t/s.png";
-            }
-        }
+Please let me know if you need any of the following items:
 
-        let varHanbok = "";
-        if (g.isHanbok) {
-            if (g.langContext === 'CN') {
-                varHanbok = "\n✨ 韩服体验指南视频：https://youtube.com/shorts/o-X-UX2lpr4?si=-_fnzfC5XdKo8uih";
-            } else {
-                varHanbok = "\n✨ Hanbok Experience Guide Video: https://youtube.com/shorts/o-X-UX2lpr4?si=-_fnzfC5XdKo8uih";
-            }
-        }
+A. Lift Ticket 7 hours (${hasLift ? 'Included' : '60,000 won'})
+B. Helmet (${hasHelmet ? 'Included' : '20,000 won'})
+C. Protective Gear Set (${hasProtect ? 'Included' : '15,000 won'})
+D. Ski Clothes (${hasClothes ? 'Included' : '20,000 won'})
+E. Equipment (${hasEquip ? 'Included' : '30,000 won'})
 
-                       // --- 2. 변수 치환 적용 ---
-        msgText = baseTemplate;
-        
-        if (isFit) {
-            msgText = msgText.replace(/^.*\[버스\].*$\n?/gm, '').replace(/^.*\[좌석\].*$\n?/gm, '');
+Please reply with (ok) to confirm.`;
+            }
         } else {
-            msgText = msgText.replace(/\[버스\]/g, busNo).replace(/\[좌석\]/g, seatStr);
-        }
+            // --- 1. 조건부 발송 변수 세팅 ---
+            let varShoe = "";
+            if ((g.isSki || g.isBoard) && g.paxType !== 'D2' && g.paxType !== 'D3') {
+                if (g.langContext === 'CN') {
+                    varShoe = "\n\n👟 請確認您的鞋子尺寸 (毫米):\nhttps://acmchipmunk-crypto.github.io/t/s.html";
+                } else {
+                    varShoe = "\n\n👟 You must check your shoe size (millimeter):\nhttps://acmchipmunk-crypto.github.io/t/s.html";
+                }
+            }
 
-        msgText = msgText
-            .replace(/\[그룹\]/g, g.repNum)
-            .replace(/\[인원수\]/g, g.count)
-            .replace(/\[출발시간\]/g, userTime)
-            .replace(/\[탑승지\]/g, userPlace)
-            .replace(/\n?\[신발\]/g, varShoe)
-            .replace(/\n?\[보드\]/g, varBoard)
-            .replace(/\n?\[바이크\]/g, varBike)
-            .replace(/\n?\[짐\]/g, varLuggage)
-            .replace(/\n?\[Day1\]/g, varDay1)
-            .replace(/\n?\[Day2\]/g, varDay2)
-            .replace(/\n?\[남이섬\]/g, varNami)
-            .replace(/\n?\[알파카\]/g, varAlpaca)
-            .replace(/\n?\[쁘띠\]/g, varPetite)
-            .replace(/\n?\[이탈리아\]/g, varItalian)
-            .replace(/\n?\[수목원\]/g, varGarden)
-            .replace(/\n?\[한복\]/g, varHanbok);
+            let varBoard = "";
+            if (g.isBoard && g.paxType !== 'D2' && g.paxType !== 'D3') {
+                if (g.langContext === 'CN') {
+                    varBoard = `\n\n📺 如何穿單板滑雪鞋:\n${CONFIG.BOOTS_YOUTUBE}`;
+                } else {
+                    varBoard = `\n\n📺 How to wear Snowboard boots:\n${CONFIG.BOOTS_YOUTUBE}`;
+                }
+            }
+
+            let varBike = "";
+            if (rawData.includes('강촌') || rawData.includes('가평')) {
+                if (!g.isBike) {
+                    if (g.langContext === 'CN') {
+                        varBike = "\n*无指定自行车，将与其他队伍共乘";
+                    } else {
+                        varBike = "\n*No designated bike. You may share with others";
+                    }
+                }
+            }
+
+            let varLuggage = "";
+            if (isFit) {
+                if (g.langContext === 'CN') {
+                    varLuggage = "\n*大件行李和婴儿车不允许携带。";
+                } else {
+                    varLuggage = "\n*Large luggage and strollers are not allowed.";
+                }
+            }
+            
+            let varDay1 = "";
+            if (g.paxType === 'D1') {
+                if (g.langContext === 'CN') {
+                    varDay1 = "\n*(Day1) 今天的行程结束后，大巴将返回首尔。";
+                } else {
+                    varDay1 = "\n*(Day1) After today's tour, the bus will return to Seoul.";
+                }
+            }
+
+            let varDay2 = "";
+
+            let varNami = "";
+            if (g.isNami) {
+                if (g.langContext === 'CN') {
+                    varNami = "\n🚢 南怡岛指南与地图：https://acmchipmunk-crypto.github.io/t/N.jpg";
+                } else {
+                    varNami = "\n🚢 Nami Island Guide & Map: https://acmchipmunk-crypto.github.io/t/N.jpg";
+                }
+            }
+
+            let varAlpaca = "";
+            if (g.isAlpaca) {
+                if (g.langContext === 'CN') {
+                    varAlpaca = "\n🦙 羊驼乐园指南：https://acmchipmunk-crypto.github.io/t/A.jpg";
+                } else {
+                    varAlpaca = "\n🦙 Alpaca World Guide: https://acmchipmunk-crypto.github.io/t/A.jpg";
+                }
+            }
+
+            let varPetite = "";
+            if (g.isPetite) {
+                if (g.langContext === 'CN') {
+                    varPetite = "\n🇫🇷 小法国村信息：https://acmchipmunk-crypto.github.io/t/F.png";
+                } else {
+                    varPetite = "\n🇫🇷 Petite France Info: https://acmchipmunk-crypto.github.io/t/F.png";
+                }
+            }
+
+            let varItalian = "";
+            if (g.isItalian) {
+                if (g.langContext === 'CN') {
+                    varItalian = "\n🇮🇹 意大利村信息：https://acmchipmunk-crypto.github.io/t/I.png";
+                } else {
+                    varItalian = "\n🇮🇹 Italian Village Info: https://acmchipmunk-crypto.github.io/t/I.png";
+                }
+            }
+
+            let varGarden = "";
+            if (g.isGarden) {
+                if (g.langContext === 'CN') {
+                    varGarden = "\n🌺 晨静树木园：https://acmchipmunk-crypto.github.io/t/s.png";
+                } else {
+                    varGarden = "\n🌺 Garden of Morning Calm: https://acmchipmunk-crypto.github.io/t/s.png";
+                }
+            }
+
+            let varHanbok = "";
+            if (g.isHanbok) {
+                if (g.langContext === 'CN') {
+                    varHanbok = "\n✨ 韩服体验指南视频：https://youtube.com/shorts/o-X-UX2lpr4?si=-_fnzfC5XdKo8uih";
+                } else {
+                    varHanbok = "\n✨ Hanbok Experience Guide Video: https://youtube.com/shorts/o-X-UX2lpr4?si=-_fnzfC5XdKo8uih";
+                }
+            }
+
+            // --- 2. 변수 치환 적용 ---
+            msgText = baseTemplate;
+            
+            if (isFit) {
+                msgText = msgText.replace(/^.*\[버스\].*$\n?/gm, '').replace(/^.*\[좌석\].*$\n?/gm, '');
+            } else {
+                msgText = msgText.replace(/\[버스\]/g, busNo).replace(/\[좌석\]/g, seatStr);
+            }
+
+            msgText = msgText
+                .replace(/\[그룹\]/g, g.repNum)
+                .replace(/\[인원수\]/g, g.count)
+                .replace(/\[출발시간\]/g, userTime)
+                .replace(/\[탑승지\]/g, userPlace)
+                .replace(/\n?\[신발\]/g, varShoe)
+                .replace(/\n?\[보드\]/g, varBoard)
+                .replace(/\n?\[바이크\]/g, varBike)
+                .replace(/\n?\[짐\]/g, varLuggage)
+                .replace(/\n?\[Day1\]/g, varDay1)
+                .replace(/\n?\[Day2\]/g, varDay2)
+                .replace(/\n?\[남이섬\]/g, varNami)
+                .replace(/\n?\[알파카\]/g, varAlpaca)
+                .replace(/\n?\[쁘띠\]/g, varPetite)
+                .replace(/\n?\[이탈리아\]/g, varItalian)
+                .replace(/\n?\[수목원\]/g, varGarden)
+                .replace(/\n?\[한복\]/g, varHanbok);
+        }
 
 
 
