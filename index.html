@@ -466,11 +466,74 @@
 
   .badge-trazy { background: #FF4081; } /* 트레이지: 분홍 */
 
-  .badge-heo   { background: #FFB6C1; color: #000000; } /* 허선생: 연핑크+검정글자 */
+  .badge-heo   { background: #6A1B9A; color: #FFFFFF; } /* 허선생: 진한보라+흰글자 */
 
   .badge-etc   { background: #78909C; } /* 미분류/현장: 회색 */
 
-  
+  .bulk-board-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+  }
+  .btn-bulk-board {
+      flex: 1;
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 900;
+      border: none !important;
+      border-radius: 6px;
+      color: #FFFFFF;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+  }
+  .btn-bulk-on  { background: #1976D2; }
+  .btn-bulk-off { background: #607D8B; }
+
+  .custom-confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      box-sizing: border-box;
+  }
+  .custom-confirm-box {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 20px 16px 14px;
+      width: 100%;
+      max-width: 300px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .custom-confirm-msg {
+      font-size: 15px;
+      font-weight: 900;
+      color: #263238;
+      margin-bottom: 16px;
+      line-height: 1.4;
+      word-break: keep-all;
+  }
+  .custom-confirm-btns {
+      display: flex;
+      gap: 8px;
+  }
+  .custom-confirm-btns button {
+      flex: 1;
+      padding: 10px;
+      border: none !important;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #FFFFFF;
+      cursor: pointer;
+  }
+  .btn-confirm-cancel { background: #90A4AE; }
+  .btn-confirm-ok     { background: #1976D2; }
+
 
   /* 하단 배지 설명 영역 스타일 */
 
@@ -925,6 +988,11 @@
           <div class="bus-title-label">☀️ Map 1 (Seoul → Dest)</div>
           <button class="btn-save-mini" onclick="downloadImage(1)" data-html2canvas-ignore="true" style="position: absolute; right: 0; top: 0;">📸 저장</button>
       </div>
+
+      <div class="bulk-board-bar" data-html2canvas-ignore="true">
+          <button class="btn-bulk-board btn-bulk-on" onclick="confirmAllBoarding(true)">전체탑승</button>
+          <button class="btn-bulk-board btn-bulk-off" onclick="confirmAllBoarding(false)">전체하차</button>
+      </div>
       
       <div class="pickup-summary" id="pickupSummary1">
           준비중...
@@ -1017,6 +1085,16 @@
 
 
     <button class="lp-close" onclick="closeLongPopup()">닫기</button>
+</div>
+
+<div id="customConfirmModal" class="custom-confirm-overlay" data-html2canvas-ignore="true" onclick="if(event.target === this) closeCustomConfirm()">
+    <div class="custom-confirm-box">
+        <div id="customConfirmMsg" class="custom-confirm-msg"></div>
+        <div class="custom-confirm-btns">
+            <button class="btn-confirm-cancel" onclick="closeCustomConfirm()">취소</button>
+            <button id="customConfirmOkBtn" class="btn-confirm-ok" onclick="executeCustomConfirm()">확인</button>
+        </div>
+    </div>
 </div>
 
 
@@ -5005,10 +5083,48 @@ function toggleGroupBoarding() {
         });
     });
 
-    saveSeatMap(); // 저장
+        saveSeatMap(); // 저장
     refreshDisplay(); // 화면 갱신
     closeLongPopup(); // 팝업 닫기
 }
+
+let pendingConfirmAction = null;
+
+function openCustomConfirm(message, onConfirm, okColor) {
+    const modal = document.getElementById('customConfirmModal');
+    const msgEl = document.getElementById('customConfirmMsg');
+    const okBtn = document.getElementById('customConfirmOkBtn');
+    msgEl.innerText = message;
+    okBtn.style.background = okColor || '#1976D2';
+    pendingConfirmAction = onConfirm;
+    modal.style.display = 'flex';
+}
+
+function closeCustomConfirm() {
+    document.getElementById('customConfirmModal').style.display = 'none';
+    pendingConfirmAction = null;
+}
+
+function executeCustomConfirm() {
+    const action = pendingConfirmAction;
+    closeCustomConfirm();
+    if (typeof action === 'function') action();
+}
+
+function confirmAllBoarding(status) {
+    const hasSeats = currentSeatMap1.some(seat => seat);
+    if (!hasSeats) return;
+    const label = status ? '전체 탑승' : '전체 하차';
+    const color = status ? '#1976D2' : '#607D8B';
+    openCustomConfirm(`Map 1 좌석을 ${label} 처리하시겠습니까?`, () => {
+        currentSeatMap1.forEach(seat => {
+            if (seat) seat.isBoarded = status;
+        });
+        saveSeatMap();
+        refreshDisplay();
+    }, color);
+}
+
 function toggleTimeConfirmed() {
     if (!lpTarget) return;
     
