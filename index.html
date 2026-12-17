@@ -1232,16 +1232,8 @@
 </div>
 
 
-
-
-
-
-        <div id="msgList"></div>
-
-</div>
-
-
 <div id="longPressPopup" class="lp-popup" style="display:none;">
+
     <div class="lp-body">
     <button id="btnToggleConnected" class="lp-btn" style="background: #FF9800; color: white;" onclick="toggleTimeConfirmed()">
         연락됨
@@ -4401,7 +4393,7 @@ function parseRawTextToEntries(rawText, startOrder) {
 
     for (let i = 0; i < rawLines.length; i++) {
         let l = rawLines[i];
-        let isNewRow = l.includes('\t') || l.match(/\s{2,}/) || l.trim() === '' || /^(no\.|total|엑셀|탑승체크|링크 만료|??|[A-Za-z]?\d+|[a-z가-힣]+:)/i.test(l.trim());
+        let isNewRow = l.includes('\t') || l.match(/\s{2,}/) || l.trim() === '' || /^(no\.|total|엑셀|탑승체크|링크 만료|보안 경고|[A-Za-z]?\d+|[a-z가-힣]+:)/i.test(l.trim());
 
 
         if (isNewRow) {
