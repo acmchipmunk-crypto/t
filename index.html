@@ -466,6 +466,8 @@
 
   .badge-trazy { background: #FF4081; } /* 트레이지: 분홍 */
 
+  .badge-heo   { background: #FFB6C1; color: #000000; } /* 허선생: 연핑크+검정글자 */
+
   .badge-etc   { background: #78909C; } /* 미분류/현장: 회색 */
 
   
@@ -1054,7 +1056,8 @@
     <div><span class="origin-badge badge-trip">T</span> Trip.com</div>
     <div><span class="origin-badge badge-gyg">G</span> GYG</div>
     <div><span class="origin-badge badge-qike">Q</span> Qike</div>
-    <div><span class="origin-badge badge-trazy">Z</span> Trazy</div>
+        <div><span class="origin-badge badge-trazy">Z</span> Trazy</div>
+    <div><span class="origin-badge badge-heo">허</span> 허선생</div>
     <div><span class="origin-badge badge-etc">미</span> 기타/현장</div>
   </div>
 </div>
@@ -1552,7 +1555,10 @@ function loadAllDataForRoom() {
 // [기원 판별 로직]
 
 
-function detectOrigin(rawId) {
+function detectOrigin(rawId, rawAgency) {
+
+    let agency = (rawAgency || "").replace(/\s+/g, '');
+    if (agency.includes('許先生') || agency.includes('허선생')) return "(허)";
 
     if (!rawId) return "(미)";
 
@@ -1581,6 +1587,8 @@ function detectOrigin(rawId) {
 function getOriginBadgeHtml(tag) {
 
     if (!tag) return "";
+
+    if (tag.includes('허')) return `<span class="origin-badge badge-heo">허</span>`;
 
     if (tag.includes('클')) return `<span class="origin-badge badge-klook">K</span>`;
 
@@ -2052,6 +2060,7 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
     let customId, productName, name, rawPhone, messengerCol, count, location, rawLang, note;
 
     let resNoForOrigin = ""; 
+    let agencyForOrigin = ""; 
 
 
 
@@ -2068,6 +2077,8 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
         messengerCol = (headerMap.messenger !== -1 && parts[headerMap.messenger]) ? parts[headerMap.messenger] : "";
 
         resNoForOrigin = (headerMap.resNo !== -1 && parts[headerMap.resNo]) ? parts[headerMap.resNo] : "";
+
+        agencyForOrigin = (headerMap.agency !== -1 && headerMap.agency !== undefined && parts[headerMap.agency]) ? parts[headerMap.agency] : "";
 
                 rawLang = ""; 
 
@@ -2087,6 +2098,7 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
              // 새 스키투어 16열 양식 매핑
              productName = parts[3] || "";
              resNoForOrigin = parts[4] || ""; 
+             agencyForOrigin = parts[5] || "";
              name = parts[6] || "Guest";
              messengerCol = parts[7] || "";
              rawPhone = parts[8] || "";
@@ -2099,6 +2111,7 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
              if (isNewFormat) {
                  productName = parts[1] || "";
                  resNoForOrigin = parts[2] || "";
+                 agencyForOrigin = parts[2] || "";
                  name = parts[3] || "Guest";
                  rawPhone = parts[4] || "";
                  messengerCol = parts[5] || "";
@@ -2116,6 +2129,7 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
                  location = findLocation(parts);
                  note = parts[12] || "";
                  resNoForOrigin = parts[3] || ""; 
+                 agencyForOrigin = parts[3] || "";
              }
         }
 
@@ -2123,7 +2137,7 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
 
 
 
-    let originTag = detectOrigin(resNoForOrigin);
+    let originTag = detectOrigin(resNoForOrigin, agencyForOrigin);
 
     let optLift = false, optGear = false, optClothes = false, optLesson = false;
 
@@ -4102,8 +4116,8 @@ function normalizeMergedRowToTabs(line) {
 
 
     // 5. 상품명 + 예약번호 + 예약처 + 예약자 이름 분리
-    let agencyRegex = /([A-Z]{1,4}\d{5,}|\d{8,})\s*(KLOOK|KKDAY|TRIP\.COM|TRIP|GYG|GETYOURGUIDE|QIKE|奇客旅游|奇客旅行|TRAZY|HOLIDAY|CTRIP|携程|현장|ETC)\s*(.*)$/i;
-    let agencyMatch = beforeMsg.match(agencyRegex);
+        let agencyRegex = /([A-Z]{1,4}\d{5,}|\d{8,})\s*(許先生|허선생|KLOOK|KKDAY|TRIP\.COM|TRIP|GYG|GETYOURGUIDE|QIKE|奇客旅游|奇客旅行|TRAZY|HOLIDAY|CTRIP|携程|현장|ETC)\s*(.*)$/i;
+  let agencyMatch = beforeMsg.match(agencyRegex);
     if (agencyMatch) {
         col3 = beforeMsg.slice(0, beforeMsg.indexOf(agencyMatch[0])).trim();
         col4 = agencyMatch[1].trim();
@@ -4161,16 +4175,17 @@ function parseRawTextToEntries(rawText, startOrder) {
         const idxRes = headerParts.findIndex(p => p.includes('예약번호') || p.includes('Order'));
 
         if (idxNo !== -1 && idxRes !== -1) {
-            headerMap = {
+                        headerMap = {
                 no: idxNo,
                 resNo: idxRes,
+                agency: headerParts.findIndex(p => p.includes('예약처') || p.includes('채널') || p.includes('판매처') || p.includes('거래처') || p.includes('업체') || p.toLowerCase().includes('agency') || p.toLowerCase().includes('channel') || p.toLowerCase().includes('source')),
                 product: headerParts.findIndex(p => p.includes('행사명') || p.includes('상품') || p.includes('Product')),
                 name: headerParts.findIndex(p => p.includes('예약자') || p.includes('이름') || p.includes('Name')),
                 phone: headerParts.findIndex(p => p.includes('핸드폰') || p.includes('전화') || p.includes('연락처') || p.includes('Phone')),
                 messenger: headerParts.findIndex(p => p.includes('메신저') || p.includes('카톡') || p.includes('Messenger') || p.includes('연락가능APP') || p.includes('앱')),
                 note: headerParts.findIndex(p => p.includes('비고') || p.includes('요청') || p.includes('Note') || p.includes('note'))
             };
-            startLineIdx = k + 1;
+      startLineIdx = k + 1;
             break;
         }
     }
