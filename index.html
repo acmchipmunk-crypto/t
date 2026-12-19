@@ -2342,19 +2342,21 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
 
         customId = parts[0] || originalOrder.toString();
 
-        if (isSkiTour) {
-             // 새 스키투어 16열 양식 매핑
+                if (isSkiTour) {
+             // 새 스키투어 16/17열 양식 매핑 (17열: parts[14]=날짜, parts[15]=탑승지, parts[16]=비고)
+             const is17Col = parts.length >= 17 || /\d{4}-\d{2}-\d{2}/.test(parts[14] || "");
              productName = parts[3] || "";
              resNoForOrigin = parts[4] || ""; 
              agencyForOrigin = parts[5] || "";
              name = parts[6] || "Guest";
              messengerCol = parts[7] || "";
              rawPhone = parts[8] || "";
-             rawLang = parts[10] || "";
+             rawLang = is17Col ? (parts[11] || "") : (parts[10] || "");
              count = findCount(parts);
              location = findLocation(parts);
-             note = parts[15] || "";
-        } else {
+             note = is17Col ? (parts[16] || "") : (parts[15] || "");
+        }
+else {
              const isNewFormat = (parts[1] && (parts[1].includes(':') || parts[1].includes('투어') || parts[1].includes('Tour')));
              if (isNewFormat) {
                  productName = parts[1] || "";
@@ -2480,24 +2482,19 @@ function parseRawDataLine(line, originalOrder, isGlobalSki, headerMap) {
     let isItalian = line.includes('이탈리아') || lineLower.includes('italian') || globalTitle.includes('이탈리아') || globalTitle.includes('italian');
     let isGarden = line.includes('수목원') || line.includes('아침고요') || lineLower.includes('garden') || globalTitle.includes('수목원') || globalTitle.includes('아침고요') || globalTitle.includes('garden');
 
-    let lowerP = productName.toLowerCase();
+        let lowerP = productName.toLowerCase();
 
+    if (/day[\s-]*1/i.test(lowerP)) { paxType = 'D1'; }
+    else if (/day[\s-]*2/i.test(lowerP)) { paxType = 'D2'; }
+    else if (/day[\s-]*3/i.test(lowerP)) { paxType = 'D3'; }
 
-
-
-
-    if (lowerP.includes('day1') || lowerP.includes('day 1')) { paxType = 'D1'; }
-
-
-    else if (lowerP.includes('day2') || lowerP.includes('day 2')) { paxType = 'D2'; }
-
-    else if (lowerP.includes('day3') || lowerP.includes('day 3')) { paxType = 'D3'; }
-
- 
-
-    
-
-    if (paxType === 'General' && (location.includes('스키장') || location.includes('Resort'))) { paxType = 'D2'; }
+    if (paxType === 'General') {
+        if (location.includes('스키장') || location.includes('Resort') || parts.some(p => /^day[\s-]*2$/i.test(p))) {
+            paxType = 'D2';
+        } else if (parts.some(p => /^day[\s-]*3$/i.test(p))) {
+            paxType = 'D3';
+        }
+    }
 
 
 
