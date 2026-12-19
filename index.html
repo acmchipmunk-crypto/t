@@ -3653,14 +3653,39 @@ else {
                 let userPlace = (g.langContext === 'CN') ? userPlaceCN : userPlaceEN;
         let baseTemplate = (g.langContext === 'CN') ? chnTemplate : engTemplate;
 
-        if (g.paxType === 'D2' || g.paxType === 'D3') {
-            const optText = ((g.fullOptionText || "") + " " + (g.productName || "") + " " + (g.note || "")).toLowerCase();
-            const hasFullGear = g.isFull || optText.includes('all-inclusive') || optText.includes('all inclusive') || optText.includes('풀패키지');
-            const hasLift = optText.includes('리프트') || optText.includes('무빙') || optText.includes('lift') || optText.includes('moving') || hasFullGear;
-            const hasHelmet = hasFullGear || optText.includes('헬멧') || optText.includes('helmet');
-            const hasProtect = hasFullGear || optText.includes('보호대') || optText.includes('보호구') || optText.includes('protective');
-            const hasClothes = optText.includes('스키복') || optText.includes('의류') || optText.includes('clothes') || hasFullGear;
-            const hasEquip = optText.includes('장비') || optText.includes('equipment') || hasFullGear;
+                if (g.paxType === 'D2' || g.paxType === 'D3') {
+            const rawOptSrc = ((g.productName || "") + "\n" + (g.note || "")).toLowerCase();
+            const excludedParts = [];
+            const parseOptText = (text) => {
+                let cleaned = text.replace(/[^\n;]*?(?:불포함|미포함|제외)/g, (seg) => {
+                    const m = seg.match(/^(.*(?:^|[^불미])포함[\s,\/]*)(.*)$/);
+                    if (m) {
+                        excludedParts.push(m[2]);
+                        return m[1];
+                    }
+                    excludedParts.push(seg);
+                    return ' ';
+                });
+                cleaned = cleaned.replace(/(?:不含|\bno\s+|\bwithout\s+|\bexclud(?:e|es|ing|ed)\s+)[^\n;.]*/gi, (seg) => {
+                    excludedParts.push(seg);
+                    return ' ';
+                });
+                return cleaned;
+            };
+            const includedText = parseOptText(rawOptSrc);
+            const excludedText = excludedParts.join(' ');
+            const hasFullGear = g.isFull || includedText.includes('all-inclusive') || includedText.includes('all inclusive') || includedText.includes('풀패키지');
+            const hasOpt = (keywords) => {
+                if (keywords.some(k => excludedText.includes(k))) return false;
+                if (hasFullGear) return true;
+                return keywords.some(k => includedText.includes(k));
+            };
+
+            const hasLift = hasOpt(['리프트', '무빙', 'lift', 'moving']);
+            const hasHelmet = hasOpt(['헬멧', 'helmet']);
+            const hasProtect = hasOpt(['보호대', '보호구', 'protective']);
+            const hasClothes = hasOpt(['스키복', '의류', 'clothes']);
+            const hasEquip = hasOpt(['장비', 'equipment']);
 
             if (g.langContext === 'CN') {
                 msgText =
@@ -3850,8 +3875,11 @@ Please reply with (ok) to confirm.`;
             ? `<div class="btn-action btn-copy-mail" onclick="sendSingleEmail(this, '${safeEmail}')">메일<br>발송</div>`
             : `<div class="btn-action btn-copy-mail disabled">메일주소<br>없음</div>`;
 
-                                let isContacted = statusData[gid]?.contacted || false; let isConnected = statusData[gid]?.connected || false;
-        let memoText = statusData[gid]?.memo !== undefined ? statusData[gid].memo : (g.note || "");
+                                        let isContacted = statusData[gid]?.contacted || false;
+        let isConnected = statusData[gid]?.connected || false;
+        let memoText = statusData[gid]?.memoEdited
+            ? (statusData[gid].memo || "")
+            : (statusData[gid]?.memo || g.note || "");
         let lunchMemoText = statusData[gid]?.lunchMemo || "";
 
         
@@ -4103,10 +4131,13 @@ function getAppIconHtml(rawMsg, appType, encodedText, fullPhone) {
 
 function updateMsgStatus(gid, type, checked, memo) {
     let statusData = JSON.parse(localStorage.getItem(lsKey('bus_msgStatus')) || '{}');
-    if(!statusData[gid]) statusData[gid] = { contacted: false, connected: false, memo: "", lunchMemo: "" };
+    if(!statusData[gid]) statusData[gid] = { contacted: false, connected: false, lunchMemo: "" };
     if(type === 'contacted') statusData[gid].contacted = checked;
     if(type === 'connected') statusData[gid].connected = checked;
-    if(type === 'memo' && memo !== null) statusData[gid].memo = memo;
+    if(type === 'memo' && memo !== null) {
+        statusData[gid].memo = memo;
+        statusData[gid].memoEdited = true;
+    }
     if(type === 'lunchMemo' && memo !== null) statusData[gid].lunchMemo = memo;
     localStorage.setItem(lsKey('bus_msgStatus'), JSON.stringify(statusData));
     syncToServer();
@@ -5344,9 +5375,9 @@ function toggleTimeConfirmed() {
     const targetRep = lpTarget.repNum;
     const newStatus = !lpTarget.timeStatus;
     
-    let statusData = JSON.parse(localStorage.getItem(lsKey('bus_msgStatus')) || '{}');
+        let statusData = JSON.parse(localStorage.getItem(lsKey('bus_msgStatus')) || '{}');
     if(!statusData[targetRep]) {
-        statusData[targetRep] = { contacted: false, connected: false, memo: "" };
+        statusData[targetRep] = { contacted: false, connected: false, lunchMemo: "" };
     }
     statusData[targetRep].connected = newStatus;
     localStorage.setItem(lsKey('bus_msgStatus'), JSON.stringify(statusData));
