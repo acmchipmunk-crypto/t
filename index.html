@@ -2117,14 +2117,14 @@ function sendSingleEmail(btn, emailAddr) {
     if (!emailAddr || !emailAddr.includes('@')) return;
     saveTemplates();
 
-    const card = btn.closest('.msg-card');
-    const msgBody = card ? card.querySelector('.hidden-msg').textContent : "";
     const mailSubject = document.getElementById('mailSubjectTemplate').value || "";
+    const rawBody = document.getElementById('mailBodyTemplate').value || "";
 
-    const mailtoLink = `mailto:${encodeURIComponent(emailAddr.trim())}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(msgBody)}`;
+    const mailtoLink = `mailto:${encodeURIComponent(emailAddr.trim())}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(rawBody)}`;
 
     setTimeout(() => { try { window.location.href = mailtoLink; } catch(e) {} }, 300);
 }
+
 
 
 
