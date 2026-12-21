@@ -372,6 +372,65 @@
       font-size: 13px;
   }
 
+  .sum-ski-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+  }
+  .sum-ski-card {
+      border: 1px solid #CBD5E1;
+      border-radius: 7px;
+      padding: 5px 2px;
+      text-align: center;
+      background: #F8FAFC;
+  }
+  .sum-ski-card.ski      { background: #FCE4EC; border-color: #F48FB1; color: #880E4F; }
+  .sum-ski-card.board    { background: #E8F5E9; border-color: #A5D6A7; color: #006400; }
+  .sum-ski-card.lesson   { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8; }
+  .sum-ski-card.nolesson { background: #FFF9C4; border-color: #FBC02D; color: #92400E; }
+  .sum-ski-card.day23    { background: #F3E8FF; border-color: #C084FC; color: #6B21A8; }
+  .sum-ski-card.zero     { background: #F8FAFC; border-color: #E2E8F0; color: #94A3B8; opacity: 0.72; }
+  .sum-ski-label {
+      font-size: 10px;
+      font-weight: 800;
+      margin-bottom: 1px;
+      white-space: nowrap;
+  }
+  .sum-ski-val {
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.1;
+      white-space: nowrap;
+  }
+  .sum-ski-val .unit-sm { font-size: 12px; font-weight: 700; margin-left: 1px; }
+  .sum-ski-val .les { color: #1D4ED8; }
+  .sum-ski-val .nol { color: #B45309; }
+  .sum-ski-val .sep { color: #94A3B8; font-size: 13px; margin: 0 1px; }
+  .sum-ski-sub {
+      font-size: 10px;
+      font-weight: 700;
+      margin-top: 2px;
+      opacity: 0.9;
+      white-space: nowrap;
+  }
+  .sum-opt-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: -2px;
+  }
+  .sum-opt-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+  }
+  .sum-opt-pill.shuttle { background: #E8EAF6; border-color: #9FA8DA; color: #283593; }
+  .sum-opt-pill.sight   { background: #E8F5E9; border-color: #A5D6A7; color: #2E7D32; }
+  .sum-opt-pill.sled    { background: #E1F5FE; border-color: #81D4FA; color: #0277BD; }
+
 
   
 
@@ -1889,8 +1948,19 @@ function combinePhoneAndMessenger(phoneCol, messengerCol) {
     } 
 
 
-    if (!isMessengerValid) {
+        if (!isMessengerValid) {
         targetBody = rawPhoneDigits;
+    }
+
+    if (rawPhoneDigits === "" && isMessengerValid) {
+        for (let len = 4; len >= 1; len--) {
+            let prefix = targetBody.substring(0, len);
+            if (CONFIG.PHONE_CODES[prefix]) {
+                f_CountryCode = prefix;
+                f_Country = CONFIG.PHONE_CODES[prefix];
+                break;
+            }
+        }
     }
 
     if (targetBody.startsWith('0')) targetBody = targetBody.substring(1);
@@ -2138,7 +2208,7 @@ function copyOnly(el, text) { copyToClipboard(text, el); }
 
         const p = parts[i].toLowerCase();
 
-        if (p.includes('중국어') || p.includes('영어') || p.includes('chinese') || p.includes('english') || p.includes('zh') || p === 'en' || p === 'cn') {
+                if (p.includes('중국어') || p.includes('영어') || p.includes('chinese') || p.includes('english') || /^zh([-_][a-z]+)?$/.test(p) || p === 'en' || p === 'cn') {
 
           let cleanText = parts[i+1].replace(/\d{2,4}[-\./]\d{1,2}[-\./]\d{1,2}/g, '').replace(/\d{1,2}\/\d{1,2}/g, '').replace(/\d{1,2}:\d{2}/g, '');
 
@@ -2406,13 +2476,21 @@ else {
     else if (/day[\s-]*2/i.test(lowerP)) { paxType = 'D2'; }
     else if (/day[\s-]*3/i.test(lowerP)) { paxType = 'D3'; }
 
-    if (paxType === 'General') {
+        if (paxType === 'General') {
         if (location.includes('스키장') || location.includes('Resort') || parts.some(p => /^day[\s-]*2$/i.test(p))) {
             paxType = 'D2';
         } else if (parts.some(p => /^day[\s-]*3$/i.test(p))) {
             paxType = 'D3';
         }
     }
+
+    if (paxType === 'D2' || paxType === 'D3') {
+        optLesson = false;
+        if (isSki || isBoard) {
+            isNoLesson = true;
+        }
+    }
+
 
 
 
@@ -2909,13 +2987,24 @@ function runAI() {
 
     let d23Passengers = [];
 
-    listReturnOnly.forEach((grp) => {
+        listReturnOnly.forEach((grp) => {
 
         grp.color = getPickColor(grp); setGroupMeta(grp);
 
-        if (!grp.isStay) { for(let k=0; k<grp.count; k++) { d23Passengers.push({ ...grp, count: 1 }); } }
+        if (!grp.isStay) {
+            for(let k=0; k<grp.count; k++) {
+                d23Passengers.push({
+                    ...grp,
+                    count: 1,
+                    isBoard: (grp.memberBoardList && grp.memberBoardList[k]) ? true : false,
+                    isSki: (grp.memberSkiList && grp.memberSkiList[k]) ? true : false,
+                    isNoLesson: (grp.memberNoLessonList && grp.memberNoLessonList[k]) ? true : false
+                });
+            }
+        }
 
     });
+
 
     
 
@@ -4007,13 +4096,14 @@ function getAppIconHtml(rawMsg, appType, encodedText, fullPhone) {
         }
 
 
-        else if (lower.includes('wechat') || lower.includes('weixin')) { 
+                else if (lower.includes('wechat') || lower.includes('weixin') || rawMsg.includes('微信')) { 
 
-            appClass = 'logo-wechat'; appName = 'We'; copyValue = rawMsg.replace(/^(wechat|weixin)[:\s]*/i, '').trim(); 
+            appClass = 'logo-wechat'; appName = 'We'; copyValue = rawMsg.replace(/^(wechat|weixin|微信)[:\s]*/i, '').trim(); 
 
             schemeKey = 'wechat';
 
         }
+
 
         else if (lower.includes('zalo')) { 
 
@@ -4025,19 +4115,23 @@ function getAppIconHtml(rawMsg, appType, encodedText, fullPhone) {
 
     
 
-    if (copyValue && appName !== 'X') {
+        if (copyValue && appName !== 'X') {
+
+        const safeCopyValue = copyValue.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const safeEncodedText = (encodedText || "").replace(/'/g, '%27');
 
         if (schemeKey) {
 
-            return `<div class="btn-action ${appClass}" onclick="copyAndOpen(this, '${copyValue}', '${schemeKey}', '${encodedText}')">${appName}<br>Copy</div>`;
+            return `<div class="btn-action ${appClass}" onclick="copyAndOpen(this, '${safeCopyValue}', '${schemeKey}', '${safeEncodedText}')">${appName}<br>Copy</div>`;
 
         } else {
 
-            return `<div class="btn-action ${appClass}" onclick="copyOnly(this, '${copyValue}')">${appName}<br>Copy</div>`;
+            return `<div class="btn-action ${appClass}" onclick="copyOnly(this, '${safeCopyValue}')">${appName}<br>Copy</div>`;
 
         }
 
     } else {
+
 
         return `<div class="btn-action logo-none">X</div>`;
 
@@ -4427,10 +4521,16 @@ function manualBatchAdd() {
             if (!grp.isStay) {
                 for (let sNum of seatSequence) {
                     if (seatedCount >= grp.count) break;
-                    if (currentSeatMap2[sNum] === null) {
-                        currentSeatMap2[sNum] = { ...grp };
+                                   if (currentSeatMap2[sNum] === null) {
+                        currentSeatMap2[sNum] = {
+                            ...grp,
+                            isBoard: (grp.memberBoardList && grp.memberBoardList[seatedCount]) ? true : false,
+                            isSki: (grp.memberSkiList && grp.memberSkiList[seatedCount]) ? true : false,
+                            isNoLesson: (grp.memberNoLessonList && grp.memberNoLessonList[seatedCount]) ? true : false
+                        };
                         seatedCount++;
                     }
+
                 }
             }
         } else {
