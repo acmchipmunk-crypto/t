@@ -876,25 +876,9 @@
 
 #entryScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f0f2f5; z-index: 9998; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; overflow-y: auto; }
 
-#roomSelectScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f0f2f5; z-index: 9998; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; overflow-y: auto; padding: 20px; box-sizing: border-box; }
-
 .big-btn { width: 90%; max-width: 350px; padding: 16px; font-size: 20px; font-weight: 900; border: none; border-radius: 10px; cursor: pointer; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: transform 0.1s; display: flex; align-items: center; justify-content: center; letter-spacing: 1px; }
 .big-btn:active { transform: scale(0.95); }
 .btn-general { background: linear-gradient(135deg, #4CAF50, #2E7D32); }
-.btn-ski { background: linear-gradient(135deg, #2196F3, #1565C0); box-shadow: 0 4px 10px rgba(33,150,243,0.3); }
-
-.room-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 90%; max-width: 350px; margin-top: 10px;}
-.room-btn { width: 100%; padding: 18px; font-size: 24px; font-weight: 900; border: none; border-radius: 10px; color: #333; box-shadow: 0 3px 6px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.1s; border: 1px solid rgba(0,0,0,0.05); }
-
-.room-btn:active { transform: scale(0.95); }
-.room-btn:nth-child(1) { background-color: #ffcdd2; } /* A: 파스텔 레드 */
-.room-btn:nth-child(2) { background-color: #ffe0b2; } /* B: 파스텔 오렌지 */
-.room-btn:nth-child(3) { background-color: #fff9c4; } /* C: 파스텔 옐로우 */
-.room-btn:nth-child(4) { background-color: #c8e6c9; } /* D: 파스텔 그린 */
-.room-btn:nth-child(5) { background-color: #b2ebf2; } /* E: 파스텔 시안 */
-.room-btn:nth-child(6) { background-color: #bbdefb; } /* F: 파스텔 블루 */
-.room-btn:nth-child(7) { background-color: #c5cae9; } /* G: 파스텔 인디고 */
-.room-btn:nth-child(8) { background-color: #e1bee7; } /* H: 파스텔 퍼플 */
 
 
 #floatingBackBtn { position: fixed; top: 25px; left: 15px; width: 45px; height: 45px; background: rgba(0,0,0,0.7); color: white; border: none; border-radius: 8px; font-size: 12px; font-weight: bold; z-index: 999999 !important; cursor: pointer; display: none; box-shadow: 0 2px 5px rgba(0,0,0,0.3); align-items: center; justify-content: center; flex-direction: column; line-height: 1.2; }
@@ -960,26 +944,6 @@
     </div>
     
     <div id="calendarGrid" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; width:90%; max-width:350px; margin-bottom:10px;"></div>
-    
-    <button class="big-btn btn-ski" style="margin-top: 5px;" onclick="checkSkiAuth()">❄️ 스키투어 시작</button>
-</div>
-
-
-
-
-<div id="roomSelectScreen" style="display:none;">
-    <div style="font-size: 20px; font-weight: 900; color: #1a237e; margin-bottom: 5px; padding: 10px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #e0e4e8; width: 90%; max-width: 350px; text-align: center;">❄️ 스키투어 그룹 선택</div>
-    <div class="room-grid">
-        <button class="room-btn" onclick="enterRoom('A')">A</button>
-        <button class="room-btn" onclick="enterRoom('B')">B</button>
-        <button class="room-btn" onclick="enterRoom('C')">C</button>
-        <button class="room-btn" onclick="enterRoom('D')">D</button>
-        <button class="room-btn" onclick="enterRoom('E')">E</button>
-        <button class="room-btn" onclick="enterRoom('F')">F</button>
-        <button class="room-btn" onclick="enterRoom('G')">G</button>
-        <button class="room-btn" onclick="enterRoom('H')">H</button>
-    </div>
-    <button id="resetPwBtn" onclick="resetPassword()">🔒 비밀번호 초기화</button>
 </div>
 
 
@@ -1515,34 +1479,28 @@ function saveScreenState() {
 }
 
 function goBack() {
-    if (currentScreenMode === 'main') {
-        forceSaveAllData();
-        if (/^\d{4}-\d{2}-\d{2}$/.test(currentActiveRoom) || currentActiveRoom === '일반투어 (가)' || currentActiveRoom === '일반투어 (나)') {
-            showEntryScreen();
-        } else {
-            showRoomSelectScreen();
-        }
-    } else if (currentScreenMode === 'roomSelect' || currentScreenMode === 'lock') {
+    if (currentScreenMode === 'main' || currentScreenMode === 'lock') {
+        if (currentScreenMode === 'main') forceSaveAllData();
         showEntryScreen();
     }
 }
+
 
 
 function showEntryScreen() {
     currentScreenMode = 'entry';
     saveScreenState();
     document.getElementById('entryScreen').style.display = 'flex';
-    document.getElementById('roomSelectScreen').style.display = 'none';
     document.getElementById('lockScreen').style.display = 'none';
     document.getElementById('mainAppScreen').style.display = 'none';
     document.getElementById('floatingBackBtn').style.display = 'none';
-    if (typeof pollTimer !== 'undefined') clearInterval(pollTimer);
     
     cleanupOldData();
     renderCalendar(currentCalDate);
 }
 
-// 한 달 지난 찌꺼기 데이터 자동 삭제 로직
+
+// 한 달 지난 찌꺼기 데이터 및 구버전 방 잔여 데이터 자동 삭제 로직
 function cleanupOldData() {
     const now = new Date().getTime();
     const thirtyDays = 30 * 24 * 60 * 60 * 1000;
@@ -1550,6 +1508,10 @@ function cleanupOldData() {
     
     for (let i = 0; i < localStorage.length; i++) {
         let key = localStorage.key(i);
+        if (/^[A-H]_bus_/.test(key) || /^일반투어 \((가|나)\)_bus_/.test(key)) {
+            keysToRemove.push(key);
+            continue;
+        }
         let match = key.match(/^(\d{4}-\d{2}-\d{2})_/);
         if (match) {
             let keyDate = new Date(match[1]).getTime();
@@ -1561,6 +1523,7 @@ function cleanupOldData() {
     
     keysToRemove.forEach(k => localStorage.removeItem(k));
 }
+
 
 // 달력 렌더링 로직
 function renderCalendar(dateObj) {
@@ -1635,35 +1598,15 @@ function goToQuickDate(offset) {
 }
 
 
-function checkSkiAuth() {
-    if (localStorage.getItem('tm_auth_10_8') === 'true') {
-        showRoomSelectScreen();
-    } else {
-        showLockScreen();
-    }
-}
-
 function showLockScreen() {
     currentScreenMode = 'lock';
     saveScreenState();
     document.getElementById('entryScreen').style.display = 'none';
-    document.getElementById('roomSelectScreen').style.display = 'none';
     document.getElementById('lockScreen').style.display = 'flex';
     document.getElementById('mainAppScreen').style.display = 'none';
     document.getElementById('floatingBackBtn').style.display = 'flex';
     document.getElementById('lockInput').value = '';
     document.getElementById('lockInput').focus();
-}
-
-function showRoomSelectScreen() {
-    currentScreenMode = 'roomSelect';
-    saveScreenState();
-    document.getElementById('entryScreen').style.display = 'none';
-    document.getElementById('lockScreen').style.display = 'none';
-    document.getElementById('roomSelectScreen').style.display = 'flex';
-    document.getElementById('mainAppScreen').style.display = 'none';
-    document.getElementById('floatingBackBtn').style.display = 'flex';
-    if (typeof pollTimer !== 'undefined') clearInterval(pollTimer);
 }
 
 
@@ -1697,30 +1640,13 @@ function enterRoom(roomName) {
     }
     
     document.getElementById('entryScreen').style.display = 'none';
-    document.getElementById('roomSelectScreen').style.display = 'none';
     document.getElementById('lockScreen').style.display = 'none';
     document.getElementById('mainAppScreen').style.display = 'block';
     document.getElementById('floatingBackBtn').style.display = 'flex';
 
-    // 날짜 기반 일반투어인지 검증
-    if (/^\d{4}-\d{2}-\d{2}$/.test(roomName) || roomName === '일반투어 (가)' || roomName === '일반투어 (나)') {
-        loadAllDataForRoom();
-    } else {
-
-        document.getElementById('paxInfo').innerText = "서버 데이터 불러오는 중...";
-        google.script.run.withSuccessHandler(function(serverData) {
-            if (serverData) {
-                let parsedData = JSON.parse(serverData);
-                for (let key in parsedData) {
-                    localStorage.setItem(currentActiveRoom + '_' + key, parsedData[key]);
-                }
-            }
-            loadAllDataForRoom();
-            document.getElementById('paxInfo').innerText = "준비됨";
-            startPolling();
-        }).loadSkiTourData(roomName);
-    }
+    loadAllDataForRoom();
 }
+
 
 
 
@@ -1765,18 +1691,10 @@ function loadAllDataForRoom() {
                 loadTextInput(); 
     loadGuideName(); 
 
-    let engTemp = localStorage.getItem('GLOBAL_bus_englishTemplate');
-    if (!engTemp) {
-        engTemp = localStorage.getItem('일반투어 (가)_bus_englishTemplate') || localStorage.getItem('일반투어 (나)_bus_englishTemplate') || "";
-        if (engTemp) localStorage.setItem('GLOBAL_bus_englishTemplate', engTemp);
-    }
+    let engTemp = localStorage.getItem('GLOBAL_bus_englishTemplate') || "";
     document.getElementById('englishTemplate').value = engTemp;
 
-        let chnTemp = localStorage.getItem('GLOBAL_bus_chineseTemplate');
-    if (!chnTemp) {
-        chnTemp = localStorage.getItem('일반투어 (가)_bus_chineseTemplate') || localStorage.getItem('일반투어 (나)_bus_chineseTemplate') || "";
-        if (chnTemp) localStorage.setItem('GLOBAL_bus_chineseTemplate', chnTemp);
-    }
+    let chnTemp = localStorage.getItem('GLOBAL_bus_chineseTemplate') || "";
     document.getElementById('chineseTemplate').value = chnTemp;
 
     let mailSubj = localStorage.getItem('GLOBAL_bus_mailSubjectTemplate') || localStorage.getItem(currentActiveRoom + '_bus_mailSubjectTemplate') || "";
@@ -4139,9 +4057,7 @@ function updateMsgStatus(gid, type, checked, memo) {
         statusData[gid].memoEdited = true;
     }
     if(type === 'lunchMemo' && memo !== null) statusData[gid].lunchMemo = memo;
-    localStorage.setItem(lsKey('bus_msgStatus'), JSON.stringify(statusData));
-    syncToServer();
-
+        localStorage.setItem(lsKey('bus_msgStatus'), JSON.stringify(statusData));
 
     if(type === 'connected') {
         const scrollY = window.scrollY;
@@ -4569,75 +4485,20 @@ function manualBatchAdd() {
 }
 
 
-let syncTimer = null;
-let pollTimer = null;
-
-function syncToServer() {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(currentActiveRoom) || currentActiveRoom === '일반투어 (가)' || currentActiveRoom === '일반투어 (나)') return;
-    clearTimeout(syncTimer);
-
-    syncTimer = setTimeout(() => {
-                let roomData = {
-            'bus_seatMap': localStorage.getItem(currentActiveRoom + '_bus_seatMap') || '',
-            'bus_lastDate': localStorage.getItem(currentActiveRoom + '_bus_lastDate') || '',
-            'bus_rawData': localStorage.getItem(currentActiveRoom + '_bus_rawData') || '',
-            'bus_size': localStorage.getItem(currentActiveRoom + '_bus_size') || '44',
-            'bus_times': localStorage.getItem(currentActiveRoom + '_bus_times') || '{}',
-            'bus_number': localStorage.getItem(currentActiveRoom + '_bus_number') || '',
- // syncToServer() 내부
-            'bus_englishTemplate': localStorage.getItem(lsKey('bus_englishTemplate')) || '',
-            'bus_chineseTemplate': localStorage.getItem(lsKey('bus_chineseTemplate')) || '',
-            'bus_mailSubjectTemplate': localStorage.getItem(lsKey('bus_mailSubjectTemplate')) || '',
-            'bus_mailBodyTemplate': localStorage.getItem(lsKey('bus_mailBodyTemplate')) || '',
-  'bus_msgStatus': localStorage.getItem(currentActiveRoom + '_bus_msgStatus') || '{}',
-            'bus_bikeGroups': localStorage.getItem(currentActiveRoom + '_bus_bikeGroups') || '[]'
-        };
-
-        google.script.run.saveSkiTourData(currentActiveRoom, JSON.stringify(roomData));
-
-    }, 1500);
-}
-
-
-
-function startPolling() {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(currentActiveRoom) || currentActiveRoom === '일반투어 (가)' || currentActiveRoom === '일반투어 (나)') return;
-    clearInterval(pollTimer);
-
-    pollTimer = setInterval(() => {
-        google.script.run.withSuccessHandler(function(serverData) {
-            if (serverData) {
-                let parsedData = JSON.parse(serverData);
-                let localSeatMap = localStorage.getItem(currentActiveRoom + '_bus_seatMap');
-                if (localSeatMap !== parsedData['bus_seatMap']) {
-                    for (let key in parsedData) {
-                        localStorage.setItem(currentActiveRoom + '_' + key, parsedData[key]);
-                    }
-                    const scrollY = window.scrollY;
-                    loadAllDataForRoom();
-                    window.scrollTo(0, scrollY);
-                }
-            }
-        }).loadSkiTourData(currentActiveRoom);
-    }, 1000);
-}
-
 
 
 function saveSeatMap() { 
     localStorage.setItem(lsKey('bus_seatMap'), JSON.stringify({ map1: currentSeatMap1, map2: currentSeatMap2, groups: msgListGroups })); 
-    syncToServer();
 }
+
 
 function checkDateChange() { 
     localStorage.setItem(lsKey('bus_lastDate'), document.getElementById('vcardDate').value); 
-    syncToServer();
 }
 
 function saveTextInput() { 
     localStorage.setItem(lsKey('bus_rawData'), document.getElementById('rawData').value); 
     localStorage.setItem(lsKey('bus_size'), document.querySelector('input[name="busSize"]:checked').value); 
-    syncToServer();
 }
 
 function saveTimeInput() { 
@@ -4648,17 +4509,14 @@ function saveTimeInput() {
         g: document.getElementById('timeGangnam').value,
         j: document.getElementById('timeJamsil').value
     }; 
-    localStorage.setItem(lsKey('bus_times'), JSON.stringify(times)); 
+        localStorage.setItem(lsKey('bus_times'), JSON.stringify(times)); 
     if(msgListGroups.length > 0) refreshDisplay();
-    syncToServer();
 }
-
 
 
 function saveGuideName() { 
     localStorage.setItem(lsKey('bus_number'), document.getElementById('busNumberInput').value);
     if(msgListGroups.length > 0) refreshDisplay(); 
-    syncToServer();
 }
 
 
@@ -4666,9 +4524,8 @@ function saveTemplates() {
     localStorage.setItem(lsKey('bus_englishTemplate'), document.getElementById('englishTemplate').value); 
     localStorage.setItem(lsKey('bus_chineseTemplate'), document.getElementById('chineseTemplate').value); 
     localStorage.setItem(lsKey('bus_mailSubjectTemplate'), document.getElementById('mailSubjectTemplate').value); 
-    localStorage.setItem(lsKey('bus_mailBodyTemplate'), document.getElementById('mailBodyTemplate').value); 
+        localStorage.setItem(lsKey('bus_mailBodyTemplate'), document.getElementById('mailBodyTemplate').value); 
     if(msgListGroups.length > 0) refreshDisplay(); 
-    syncToServer();
 }
 
 
@@ -4749,10 +4606,8 @@ function clearData() {
                 chk.checked = false;
             }
         });
-        updatePriorityDisplay();
+                updatePriorityDisplay();
         document.getElementById('paxInfo').innerText = "준비됨";
-        syncToServer();
-
     }
 }
 
@@ -5124,11 +4979,9 @@ function forceSaveAllData() {
         localStorage.setItem(lsKey('bus_englishTemplate'), document.getElementById('englishTemplate').value);
         localStorage.setItem(lsKey('bus_chineseTemplate'), document.getElementById('chineseTemplate').value);
         localStorage.setItem(lsKey('bus_mailSubjectTemplate'), document.getElementById('mailSubjectTemplate').value);
-        localStorage.setItem(lsKey('bus_mailBodyTemplate'), document.getElementById('mailBodyTemplate').value);
-        syncToServer();
+                localStorage.setItem(lsKey('bus_mailBodyTemplate'), document.getElementById('mailBodyTemplate').value);
     } catch (e) { console.log("Safe Save:", e); }
 }
-
 
 
 
@@ -5142,7 +4995,7 @@ function unlock() {
 
         localStorage.setItem('tm_auth_10_8', 'true');
 
-        showRoomSelectScreen();
+        showEntryScreen();
 
     } else {
 
@@ -5155,6 +5008,7 @@ function unlock() {
     }
 
 }
+
 
 
 
@@ -5175,18 +5029,17 @@ window.onload = function() {
     document.getElementById('vcardDate').value = yymmdd;
 
 
-    let savedMode = sessionStorage.getItem('currentScreenMode');
+        let savedMode = sessionStorage.getItem('currentScreenMode');
     let savedRoom = sessionStorage.getItem('currentActiveRoom');
     
-    if (savedMode === 'main' && savedRoom) {
+    if (savedMode === 'main' && /^\d{4}-\d{2}-\d{2}$/.test(savedRoom || '')) {
         enterRoom(savedRoom);
-    } else if (savedMode === 'roomSelect') {
-        checkSkiAuth();
     } else if (savedMode === 'lock') {
         showLockScreen();
     } else {
         showEntryScreen();
     }
+
 
 };
 
@@ -5379,16 +5232,15 @@ function toggleTimeConfirmed() {
     if(!statusData[targetRep]) {
         statusData[targetRep] = { contacted: false, connected: false, lunchMemo: "" };
     }
-    statusData[targetRep].connected = newStatus;
+        statusData[targetRep].connected = newStatus;
     localStorage.setItem(lsKey('bus_msgStatus'), JSON.stringify(statusData));
-    syncToServer();
 
     refreshDisplay();
     closeLongPopup();
 }
 
-
 function handleNoShow() {
+
     // 롱프레스 타겟이 없으면 실행 안 함
     if (!lpTarget) return;
 
@@ -5813,8 +5665,8 @@ function resetLunch(gid) {
 
 function saveBikeGroups() {
     localStorage.setItem(lsKey('bus_bikeGroups'), JSON.stringify(bikeGroups));
-    syncToServer();
 }
+
 
 function loadBikeGroups() {
     const saved = localStorage.getItem(lsKey('bus_bikeGroups'));
