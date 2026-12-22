@@ -11,6 +11,8 @@
 <title>미스터 신의 투어마스터 10.8 (Gender Free + FIT Mode)</title>
 
 <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <style>
 
@@ -982,6 +984,45 @@
 .cal-badge { font-size: 10px; font-weight: 900; color: white; background: #4CAF50; border-radius: 4px; padding: 2px 4px; margin-top: 4px; white-space: nowrap; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
 .cal-btn-nav { font-size: 22px; border: none; background: transparent; cursor: pointer; font-weight: bold; color: #3f51b5; padding: 0 10px; }
 .cal-btn-nav:active { transform: scale(0.8); }
+  .btn-bulk-share { background: #6A1B9A; }
+
+  #shareReadonlyBanner {
+      display: none;
+      max-width: 500px;
+      margin: 6px auto 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #1A237E;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  #shareExpiredScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #F1F5F9;
+      z-index: 9999999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+  }
+  .share-expired-card {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 28px 20px;
+      max-width: 340px;
+      width: 100%;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  }
+  body.share-readonly-mode .seat {
+      cursor: default !important;
+  }
 
 </style>
 
@@ -1199,11 +1240,14 @@
       <div class="pickup-summary" id="pickupSummary1">준비중...</div>
       <div class="bus-date" id="dateDisplay1">2026-00-00</div>
     </div>
+        <div id="shareReadonlyBanner" data-html2canvas-ignore="true">🔴 실시간 보기 전용 공유 화면</div>
     <div class="bulk-board-bar" data-html2canvas-ignore="true">
       <button class="btn-bulk-board btn-bulk-on" onclick="confirmAllBoarding(true)">전체탑승</button>
       <button class="btn-bulk-board btn-bulk-off" onclick="confirmAllBoarding(false)">전체하차</button>
       <button class="btn-bulk-board btn-bulk-save" onclick="downloadImage(1)">📸 저장</button>
+      <button class="btn-bulk-board btn-bulk-share" onclick="copyShareLink(this)">🔗 공유</button>
     </div>
+
     <div class="bus-grid" id="busGrid1"></div>
   </div>
 </div>
@@ -1278,6 +1322,15 @@
 
 
     <button class="lp-close" onclick="closeLongPopup()">닫기</button>
+</div>
+<div id="shareExpiredScreen">
+    <div class="share-expired-card">
+        <div style="font-size: 40px; margin-bottom: 10px;">⏰</div>
+        <div id="shareExpiredTitle" style="font-size: 20px; font-weight: 900; color: #1E293B; margin-bottom: 8px;">만료된 링크입니다</div>
+        <div id="shareExpiredDesc" style="font-size: 14px; font-weight: 700; color: #64748B; line-height: 1.5;">
+            이 공유 링크는 생성 후 24시간이 지나 열람할 수 없습니다.<br>담당자에게 새 링크를 요청해 주세요.
+        </div>
+    </div>
 </div>
 
 <div id="customConfirmModal" class="custom-confirm-overlay" data-html2canvas-ignore="true" onclick="if(event.target === this) closeCustomConfirm()">
@@ -3299,8 +3352,9 @@ function createSeatElement(parent, seatNum, seatMap, maxSeats, busNum) {
     renderSeatContent(seatDiv, data, seatNum, busNum);
   }
   
-  // --- [NEW] 롱프레스 로직 시작 ---
+    // --- [NEW] 롱프레스 로직 시작 ---
   const startLP = (e) => {
+      if(isReadOnlyShareMode) return;
       if(!data) return; // 빈 좌석은 무시
       lpTimer = setTimeout(() => {
           if (navigator.vibrate) navigator.vibrate(50);
@@ -3408,6 +3462,7 @@ if (data.isJam) tagsHtml += `<span class="day-tag tag-jam">쨈</span>`;
 
 
 function handleSeatClick(el, busNum, seatIdx, busSize) {
+    if (isReadOnlyShareMode) return;
     if (activeBikeType > 0) {
         handleBikeSeatClick(busNum, seatIdx, el);
         return;
@@ -4589,7 +4644,9 @@ function manualBatchAdd() {
 
 function saveSeatMap() { 
     localStorage.setItem(lsKey('bus_seatMap'), JSON.stringify({ map1: currentSeatMap1, map2: currentSeatMap2, groups: msgListGroups })); 
+    scheduleShareSync();
 }
+
 
 
 function checkDateChange() { 
@@ -4610,14 +4667,17 @@ function saveTimeInput() {
         j: document.getElementById('timeJamsil').value
     }; 
         localStorage.setItem(lsKey('bus_times'), JSON.stringify(times)); 
-    if(msgListGroups.length > 0) refreshDisplay();
+        if(msgListGroups.length > 0) refreshDisplay();
+    scheduleShareSync();
 }
 
 
 function saveGuideName() { 
     localStorage.setItem(lsKey('bus_number'), document.getElementById('busNumberInput').value);
     if(msgListGroups.length > 0) refreshDisplay(); 
+    scheduleShareSync();
 }
+
 
 
 function saveTemplates() { 
@@ -5113,6 +5173,12 @@ function unlock() {
 
 
 window.onload = function() {
+
+    const shareParam = new URLSearchParams(window.location.search).get('share');
+    if (shareParam) {
+        startReadOnlyShareMode(shareParam);
+        return;
+    }
 
     const today = new Date(); today.setDate(today.getDate() + 1);
 
@@ -5765,7 +5831,9 @@ function resetLunch(gid) {
 
 function saveBikeGroups() {
     localStorage.setItem(lsKey('bus_bikeGroups'), JSON.stringify(bikeGroups));
+    scheduleShareSync();
 }
+
 
 
 function loadBikeGroups() {
@@ -5792,6 +5860,202 @@ function loadBikeGroups() {
     updateBikeVisuals();
 }
 
+const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDWCwFQhp5jts0xpO-vviTLnZC3a3IO1r0",
+    authDomain: "mrtu-41dd5.firebaseapp.com",
+    databaseURL: "https://mrtu-41dd5-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "mrtu-41dd5",
+    storageBucket: "mrtu-41dd5.firebasestorage.app",
+    messagingSenderId: "459957334281",
+    appId: "1:459957334281:web:26fd69626f70ec7da2a3d8",
+    measurementId: "G-8BSZDRDCFN"
+};
+
+const SHARE_TTL_MS = 24 * 60 * 60 * 1000;
+let shareDb = null;
+let shareSyncTimer = null;
+let isReadOnlyShareMode = false;
+let shareExpireCheckTimer = null;
+
+function ensureShareDb() {
+    if (shareDb) return shareDb;
+    if (typeof firebase === 'undefined') return null;
+    if (!firebase.apps.length) {
+        firebase.initializeApp(FIREBASE_CONFIG);
+    }
+    shareDb = firebase.database();
+    return shareDb;
+}
+
+function generateShareId() {
+    const rand = Math.random().toString(36).slice(2, 10);
+    return `${currentActiveRoom || 'tour'}_${Date.now().toString(36)}_${rand}`;
+}
+
+function buildSharePayload(expiresAtValue) {
+    const rawSize = document.querySelector('input[name="busSize"]:checked')?.value || localStorage.getItem(lsKey('bus_size')) || '44';
+    const isFit = (rawSize === 'FIT');
+    const busSize = isFit ? Math.max(currentSeatMap1.length - 1, 1) : (parseInt(rawSize, 10) || 44);
+
+    return {
+        room: currentActiveRoom,
+        createdAt: Date.now(),
+        expiresAt: expiresAtValue || (Date.now() + SHARE_TTL_MS),
+        dateDisplay1: document.getElementById('dateDisplay1').innerText || '',
+        dateDisplay2: document.getElementById('dateDisplay2').innerText || '',
+        busNumber: document.getElementById('busNumberInput').value || '',
+        busSize: busSize,
+        isFit: isFit,
+        times: {
+            h: document.getElementById('timeHongdae').value || '06:40',
+            m: document.getElementById('timeMyeongdong').value || '07:40',
+            d: document.getElementById('timeDongdaemun').value || '07:50',
+            g: document.getElementById('timeGangnam').value || '07:40',
+            j: document.getElementById('timeJamsil').value || '08:10'
+        },
+        map1: currentSeatMap1 || [],
+        map2: currentSeatMap2 || [],
+        groups: msgListGroups || [],
+        bikeGroups: bikeGroups || [],
+        showRailbike: document.getElementById('railbikePanel').style.display !== 'none',
+        msgStatus: JSON.parse(localStorage.getItem(lsKey('bus_msgStatus')) || '{}')
+    };
+}
+
+function copyShareLink(btnEl) {
+    const db = ensureShareDb();
+    if (!db) {
+        alert('Firebase 연결에 실패했습니다. 네트워크 상태를 확인해주세요.');
+        return;
+    }
+
+    const shareId = generateShareId();
+    const expiresAt = Date.now() + SHARE_TTL_MS;
+    const payload = buildSharePayload(expiresAt);
+
+    db.ref('shares/' + shareId).set(payload).then(() => {
+        localStorage.setItem(lsKey('bus_shareId'), shareId);
+        localStorage.setItem(lsKey('bus_shareExpiresAt'), String(expiresAt));
+
+        const baseUrl = window.location.href.split('?')[0].split('#')[0];
+        const shareUrl = `${baseUrl}?share=${encodeURIComponent(shareId)}`;
+        copyToClipboard(shareUrl, btnEl);
+        alert('공유 링크가 복사되었습니다! (24시간 동안 열람 가능)');
+    }).catch(() => {
+        alert('공유 링크 생성 중 오류가 발생했습니다.');
+    });
+}
+
+function scheduleShareSync() {
+    if (isReadOnlyShareMode) return;
+    const shareId = localStorage.getItem(lsKey('bus_shareId'));
+    const expiresAt = parseInt(localStorage.getItem(lsKey('bus_shareExpiresAt')) || '0', 10);
+    if (!shareId || !expiresAt || Date.now() > expiresAt) return;
+
+    clearTimeout(shareSyncTimer);
+    shareSyncTimer = setTimeout(() => {
+        const db = ensureShareDb();
+        if (!db) return;
+        const payload = buildSharePayload(expiresAt);
+        db.ref('shares/' + shareId).set(payload).catch(() => {});
+    }, 300);
+}
+
+function showShareExpired(titleText, descText) {
+    if (shareExpireCheckTimer) clearInterval(shareExpireCheckTimer);
+    document.getElementById('entryScreen').style.display = 'none';
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('mainAppScreen').style.display = 'none';
+    document.getElementById('floatingBackBtn').style.display = 'none';
+    if (titleText) document.getElementById('shareExpiredTitle').innerText = titleText;
+    if (descText) document.getElementById('shareExpiredDesc').innerHTML = descText;
+    document.getElementById('shareExpiredScreen').style.display = 'flex';
+}
+
+function applyReadOnlyUi() {
+    document.body.classList.add('share-readonly-mode');
+    document.getElementById('entryScreen').style.display = 'none';
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('floatingBackBtn').style.display = 'none';
+    document.getElementById('mainAppScreen').style.display = 'block';
+
+    document.querySelectorAll('#mainAppScreen > .v11-card, #msgSection, .badge-legend, .manual-section, .bulk-board-bar, #longPressPopup').forEach(el => {
+        el.style.display = 'none';
+    });
+    document.getElementById('shareReadonlyBanner').style.display = 'block';
+}
+
+function renderShareSnapshot(data) {
+    if (!data || !data.expiresAt || Date.now() > data.expiresAt) {
+        showShareExpired('만료된 링크입니다', '이 공유 링크는 생성 후 24시간이 지나 열람할 수 없습니다.<br>담당자에게 새 링크를 요청해 주세요.');
+        return;
+    }
+
+    currentActiveRoom = data.room || 'shared';
+    if (data.dateDisplay1) document.getElementById('dateDisplay1').innerText = data.dateDisplay1;
+    if (data.dateDisplay2) document.getElementById('dateDisplay2').innerText = data.dateDisplay2;
+    document.getElementById('busNumberInput').value = data.busNumber || '';
+
+    if (data.times) {
+        document.getElementById('timeHongdae').value = data.times.h || '06:40';
+        document.getElementById('timeMyeongdong').value = data.times.m || '07:40';
+        document.getElementById('timeDongdaemun').value = data.times.d || '07:50';
+        document.getElementById('timeGangnam').value = data.times.g || '07:40';
+        document.getElementById('timeJamsil').value = data.times.j || '08:10';
+    }
+
+    if (data.msgStatus) {
+        localStorage.setItem(lsKey('bus_msgStatus'), JSON.stringify(data.msgStatus));
+    }
+
+    currentSeatMap1 = Array.isArray(data.map1) ? data.map1 : [];
+    currentSeatMap2 = Array.isArray(data.map2) ? data.map2 : [];
+    msgListGroups = Array.isArray(data.groups) ? data.groups : [];
+    bikeGroups = Array.isArray(data.bikeGroups) ? data.bikeGroups : [];
+
+    const hasReturn = msgListGroups.some(g => g && (g.paxType === 'D2' || g.paxType === 'D3'));
+    toggleMap2(hasReturn);
+
+    const busSize = data.isFit ? Math.max(currentSeatMap1.length - 1, 1) : (parseInt(data.busSize, 10) || 44);
+    redrawAll(busSize, !!data.isFit);
+
+    document.getElementById('railbikePanel').style.display = data.showRailbike ? 'block' : 'none';
+    updateBikeVisuals();
+
+    const remainDate = new Date(data.expiresAt);
+    const hh = String(remainDate.getHours()).padStart(2, '0');
+    const mm = String(remainDate.getMinutes()).padStart(2, '0');
+    document.getElementById('shareReadonlyBanner').innerText = `🔴 실시간 보기 전용 공유 화면 (만료: ${remainDate.getMonth() + 1}/${remainDate.getDate()} ${hh}:${mm})`;
+}
+
+function startReadOnlyShareMode(shareId) {
+    isReadOnlyShareMode = true;
+    applyReadOnlyUi();
+
+    const db = ensureShareDb();
+    if (!db) {
+        showShareExpired('연결 오류', '실시간 서버에 연결할 수 없습니다.<br>잠시 후 다시 시도해 주세요.');
+        return;
+    }
+
+    db.ref('shares/' + shareId).on('value', (snap) => {
+        const data = snap.val();
+        if (!data) {
+            showShareExpired('링크를 찾을 수 없습니다', '존재하지 않거나 삭제된 공유 링크입니다.');
+            return;
+        }
+        renderShareSnapshot(data);
+
+        if (shareExpireCheckTimer) clearInterval(shareExpireCheckTimer);
+        shareExpireCheckTimer = setInterval(() => {
+            if (Date.now() > data.expiresAt) {
+                showShareExpired('만료된 링크입니다', '이 공유 링크는 생성 후 24시간이 지나 열람할 수 없습니다.<br>담당자에게 새 링크를 요청해 주세요.');
+            }
+        }, 30000);
+    }, () => {
+        showShareExpired('권한 오류', '데이터를 불러올 수 없습니다.');
+    });
+}
 
 </script>
 
