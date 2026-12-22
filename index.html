@@ -4208,7 +4208,7 @@ function updateMsgStatus(gid, type, checked, memo) {
     if(type === 'lunchMemo' && memo !== null) statusData[gid].lunchMemo = memo;
         localStorage.setItem(lsKey('bus_msgStatus'), JSON.stringify(statusData));
 
-    if(type === 'connected') {
+        if(type === 'connected') {
         const scrollY = window.scrollY;
         let rawSize = localStorage.getItem(lsKey('bus_size')) || "44";
         const isFit = (rawSize === 'FIT');
@@ -4218,7 +4218,9 @@ function updateMsgStatus(gid, type, checked, memo) {
         // 이 줄 위에 넣으세요
         window.scrollTo(0, scrollY);
     }
+    scheduleShareSync();
 }
+
 
 
 
@@ -5979,9 +5981,10 @@ function applyReadOnlyUi() {
     document.getElementById('floatingBackBtn').style.display = 'none';
     document.getElementById('mainAppScreen').style.display = 'block';
 
-    document.querySelectorAll('#mainAppScreen > .v11-card, #msgSection, .badge-legend, .manual-section, .bulk-board-bar, #longPressPopup').forEach(el => {
+        document.querySelectorAll('#mainAppScreen > .v11-card, .badge-legend, .manual-section, .bulk-board-bar, #longPressPopup').forEach(el => {
         el.style.display = 'none';
     });
+
     document.getElementById('shareReadonlyBanner').style.display = 'block';
 }
 
@@ -6016,8 +6019,19 @@ function renderShareSnapshot(data) {
     const hasReturn = msgListGroups.some(g => g && (g.paxType === 'D2' || g.paxType === 'D3'));
     toggleMap2(hasReturn);
 
-    const busSize = data.isFit ? Math.max(currentSeatMap1.length - 1, 1) : (parseInt(data.busSize, 10) || 44);
+        const busSize = data.isFit ? Math.max(currentSeatMap1.length - 1, 1) : (parseInt(data.busSize, 10) || 44);
     redrawAll(busSize, !!data.isFit);
+    renderMessages(msgListGroups, currentSeatMap1, currentSeatMap2, !!data.isFit);
+    document.querySelectorAll('#msgSection input, #msgSection textarea, #msgSection button').forEach(el => {
+        if (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type === 'text')) {
+            el.readOnly = true;
+        } else {
+            el.disabled = true;
+        }
+    });
+    document.querySelectorAll('#msgSection .opt-card').forEach(el => {
+        el.style.pointerEvents = 'none';
+    });
 
     document.getElementById('railbikePanel').style.display = data.showRailbike ? 'block' : 'none';
     updateBikeVisuals();
