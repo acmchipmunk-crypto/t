@@ -48,6 +48,8 @@ const FIREBASE_CONFIG = {
   measurementId: "G-8BSZDRDCFN"
 };
 
+const MONITOR_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14일(2주) 보관
+
 firebase.initializeApp(FIREBASE_CONFIG);
 const db = firebase.database();
 
@@ -88,12 +90,18 @@ function renderList(data) {
   const emptyEl = document.getElementById('empty');
   const countEl = document.getElementById('userCount');
   const aliases = getAliases();
+  const now = Date.now();
 
   const items = Object.entries(data || {})
     .map(([key, val]) => {
       const deviceId = (val && val.deviceId) ? val.deviceId : key.split('__')[0];
       const room = (val && val.room) ? val.room : '';
       return { key, deviceId, ...val, room };
+    })
+    .filter((u) => {
+      const lastTs = u.updatedAt || u.createdAt || 0;
+      if (lastTs && now - lastTs > MONITOR_TTL_MS) return false;
+      return true;
     })
     .sort((a, b) => {
       const dateCmp = String(b.room).localeCompare(String(a.room));
@@ -131,7 +139,7 @@ function renderList(data) {
       <div class="meta">
         인원: ${u.totalPax || 0}명 · 버스: ${u.busNumber || '미정'}
       </div>
-      <div class="time">최근 활동: ${timeAgo(u.updatedAt)} (${u.room || '-'} · ${aliasKey.slice(-6)})</div>
+      <div class="time">최근 활동: ${timeAgo(u.updatedAt)} (${dayNum}일 · ${aliasKey.slice(-6)})</div>
     `;
     card.querySelector('.btn-rename').onclick = (e) => {
       e.stopPropagation();
@@ -142,7 +150,7 @@ function renderList(data) {
       }
     };
     card.onclick = () => {
-      window.open(`index.html?monitor=${encodeURIComponent(u.key)}`, '_blank');
+      window.open(`index.html?monitor=${encodeURIComponent(u.key)}&name=${encodeURIComponent(displayName)}`, '_blank');
     };
     listEl.appendChild(card);
   });
