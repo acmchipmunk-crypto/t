@@ -1,0 +1,101 @@
+html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>투어마스터 실시간 모니터</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+  body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .title { font-size: 20px; font-weight: 900; }
+  .count { font-size: 13px; background: #1e293b; padding: 6px 12px; border-radius: 999px; color: #38bdf8; font-weight: 800; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; cursor: pointer; transition: transform 0.1s, border-color 0.2s; }
+  .card:hover { border-color: #38bdf8; transform: translateY(-2px); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .user-name { font-size: 18px; font-weight: 900; color: #facc15; }
+  .os-badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: #334155; color: #e2e8f0; }
+  .meta { font-size: 13px; color: #cbd5e1; line-height: 1.6; }
+  .time { font-size: 12px; color: #94a3b8; margin-top: 8px; }
+  .empty { text-align: center; color: #94a3b8; padding: 60px 16px; font-size: 15px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">👁️ 실시간 유저 모니터</div>
+    <div class="count" id="userCount">접속 0명</div>
+  </div>
+  <div id="list" class="grid"></div>
+  <div id="empty" class="empty" style="display:none;">아직 활동 중인 유저가 없습니다.</div>
+
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDWCwFQhp5jts0xpO-vviTLnZC3a3IO1r0",
+  authDomain: "mrtu-41dd5.firebaseapp.com",
+  databaseURL: "https://mrtu-41dd5-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "mrtu-41dd5",
+  storageBucket: "mrtu-41dd5.firebasestorage.app",
+  messagingSenderId: "459957334281",
+  appId: "1:459957334281:web:26fd69626f70ec7da2a3d8",
+  measurementId: "G-8BSZDRDCFN"
+};
+
+firebase.initializeApp(FIREBASE_CONFIG);
+const db = firebase.database();
+
+function timeAgo(ts) {
+  if (!ts) return '-';
+  const sec = Math.floor((Date.now() - ts) / 1000);
+  if (sec < 60) return `${sec}초 전`;
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min}분 전`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return `${hr}시간 전`;
+  return `${Math.floor(hr / 24)}일 전`;
+}
+
+db.ref('monitor_sessions').on('value', (snap) => {
+  const data = snap.val() || {};
+  const listEl = document.getElementById('list');
+  const emptyEl = document.getElementById('empty');
+  const countEl = document.getElementById('userCount');
+
+  const items = Object.entries(data)
+    .map(([id, val]) => ({ id, ...val }))
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+  countEl.innerText = `접속 ${items.length}명`;
+  listEl.innerHTML = '';
+
+  if (items.length === 0) {
+    emptyEl.style.display = 'block';
+    return;
+  }
+  emptyEl.style.display = 'none';
+
+  items.forEach((u, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="user-name">유저${idx + 1}</div>
+        <div class="os-badge">${u.os || '기타'}</div>
+      </div>
+      <div class="meta">
+        날짜: ${u.room || '-'}<br>
+        인원: ${u.totalPax || 0}명 · 버스: ${u.busNumber || '미정'}
+      </div>
+      <div class="time">최근 활동: ${timeAgo(u.updatedAt)} (${u.id.slice(-6)})</div>
+    `;
+    card.onclick = () => {
+      window.open(`index.html?monitor=${encodeURIComponent(u.id)}`, '_blank');
+    };
+    listEl.appendChild(card);
+  });
+});
+</script>
+</body>
+</html>

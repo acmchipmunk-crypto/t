@@ -5176,11 +5176,14 @@ function unlock() {
 
 window.onload = function() {
 
-    const shareParam = new URLSearchParams(window.location.search).get('share');
-    if (shareParam) {
-        startReadOnlyShareMode(shareParam);
+        const params = new URLSearchParams(window.location.search);
+    const shareParam = params.get('share');
+    const monitorParam = params.get('monitor');
+    if (shareParam || monitorParam) {
+        startReadOnlyShareMode(shareParam || monitorParam);
         return;
     }
+
 
     const today = new Date(); today.setDate(today.getDate() + 1);
 
@@ -5948,20 +5951,49 @@ function copyShareLink(btnEl) {
     });
 }
 
+function getDeviceId() {
+    let id = localStorage.getItem('tm_dev_device_id');
+    if (!id) {
+        id = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+        localStorage.setItem('tm_dev_device_id', id);
+    }
+    return id;
+}
+
+function getDeviceOs() {
+    if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) return 'iOS';
+    if (/Android/i.test(navigator.userAgent)) return 'Android';
+    return 'PC';
+}
+
 function scheduleShareSync() {
     if (isReadOnlyShareMode) return;
-    const shareId = localStorage.getItem(lsKey('bus_shareId'));
-    const expiresAt = parseInt(localStorage.getItem(lsKey('bus_shareExpiresAt')) || '0', 10);
-    if (!shareId || !expiresAt || Date.now() > expiresAt) return;
 
     clearTimeout(shareSyncTimer);
     shareSyncTimer = setTimeout(() => {
         const db = ensureShareDb();
         if (!db) return;
-        const payload = buildSharePayload(expiresAt);
-        db.ref('shares/' + shareId).set(payload).catch(() => {});
+
+        // 1) 기존 공유 링크 동기화 (기존 기능 그대로 유지)
+        const shareId = localStorage.getItem(lsKey('bus_shareId'));
+        const expiresAt = parseInt(localStorage.getItem(lsKey('bus_shareExpiresAt')) || '0', 10);
+        if (shareId && expiresAt && Date.now() <= expiresAt) {
+            const payload = buildSharePayload(expiresAt);
+            db.ref('shares/' + shareId).set(payload).catch(() => {});
+        }
+
+        // 2) 개발자 실시간 모니터링용 자동 동기화 (유저1/2/3 구분)
+        if (localStorage.getItem('tm_ignore_log') === '1') return;
+        const deviceId = getDeviceId();
+        const monitorPayload = buildSharePayload(Date.now() + SHARE_TTL_MS);
+        monitorPayload.deviceId = deviceId;
+        monitorPayload.os = getDeviceOs();
+        monitorPayload.updatedAt = Date.now();
+        monitorPayload.totalPax = (currentSeatMap1 || []).filter(Boolean).length;
+        db.ref('monitor_sessions/' + deviceId).set(monitorPayload).catch(() => {});
     }, 300);
 }
+
 
 function showShareExpired(titleText, descText) {
     if (shareExpireCheckTimer) clearInterval(shareExpireCheckTimer);
@@ -6052,7 +6084,9 @@ function startReadOnlyShareMode(shareId) {
         return;
     }
 
-    db.ref('shares/' + shareId).on('value', (snap) => {
+        const monitorParam = new URLSearchParams(window.location.search).get('monitor');
+    const targetRef = monitorParam ? ('monitor_sessions/' + monitorParam) : ('shares/' + shareId);
+    db.ref(targetRef).on('value', (snap) => {
         const data = snap.val();
         if (!data) {
             showShareExpired('링크를 찾을 수 없습니다', '존재하지 않거나 삭제된 공유 링크입니다.');
