@@ -6013,7 +6013,14 @@ function applyReadOnlyUi() {
     document.body.classList.add('share-readonly-mode');
     document.getElementById('entryScreen').style.display = 'none';
     document.getElementById('lockScreen').style.display = 'none';
-    document.getElementById('floatingBackBtn').style.display = 'none';
+    const isMonitorView = new URLSearchParams(window.location.search).has('monitor');
+    const backBtn = document.getElementById('floatingBackBtn');
+    if (isMonitorView) {
+        backBtn.style.display = 'flex';
+        backBtn.style.background = '#d32f2f';
+    } else {
+        backBtn.style.display = 'none';
+    }
     document.getElementById('mainAppScreen').style.display = 'block';
 
         document.querySelectorAll('#mainAppScreen > .v11-card, .badge-legend, .manual-section, .bulk-board-bar, #longPressPopup').forEach(el => {
@@ -6081,16 +6088,19 @@ function renderShareSnapshot(data) {
     document.getElementById('railbikePanel').style.display = data.showRailbike ? 'block' : 'none';
     updateBikeVisuals();
 
-        if (isMonitorView) {
+                if (isMonitorView) {
         const dayMatch = String(data.room || '').match(/^\d{4}-\d{2}-(\d{2})$/);
         const dayOnly = dayMatch ? String(parseInt(dayMatch[1], 10)) : (data.room || '-');
         const label = monitorName ? `모니터링(${dayOnly})(${monitorName})` : `모니터링(${dayOnly})`;
         document.getElementById('shareReadonlyBanner').innerText = label;
+        document.getElementById('mainRoomTitle').innerText = label;
         document.title = label;
     } else {
         document.getElementById('shareReadonlyBanner').innerText = '보기전용 공유';
+        document.getElementById('mainRoomTitle').innerText = '보기전용 공유';
         document.title = '보기전용 공유';
     }
+
 }
 
 
