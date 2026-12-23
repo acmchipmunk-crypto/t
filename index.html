@@ -5982,15 +5982,17 @@ function scheduleShareSync() {
             db.ref('shares/' + shareId).set(payload).catch(() => {});
         }
 
-        // 2) 개발자 실시간 모니터링용 자동 동기화 (유저1/2/3 구분)
+                // 2) 개발자 실시간 모니터링용 자동 동기화 (날짜별 + 기기별 보관)
         if (localStorage.getItem('tm_ignore_log') === '1') return;
         const deviceId = getDeviceId();
+        const roomKey = (currentActiveRoom || 'unknown').replace(/[.#$/\[\]]/g, '_');
+        const sessionKey = `${deviceId}__${roomKey}`;
         const monitorPayload = buildSharePayload(Date.now() + SHARE_TTL_MS);
         monitorPayload.deviceId = deviceId;
         monitorPayload.os = getDeviceOs();
         monitorPayload.updatedAt = Date.now();
         monitorPayload.totalPax = (currentSeatMap1 || []).filter(Boolean).length;
-        db.ref('monitor_sessions/' + deviceId).set(monitorPayload).catch(() => {});
+        db.ref('monitor_sessions/' + sessionKey).set(monitorPayload).catch(() => {});
     }, 300);
 }
 
