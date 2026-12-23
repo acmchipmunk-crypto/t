@@ -1,4 +1,4 @@
-html
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -15,9 +15,12 @@ html
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
   .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; cursor: pointer; transition: transform 0.1s, border-color 0.2s; }
   .card:hover { border-color: #38bdf8; transform: translateY(-2px); }
-  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .user-name { font-size: 18px; font-weight: 900; color: #facc15; }
-  .os-badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: #334155; color: #e2e8f0; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+  .name-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .user-name { font-size: 18px; font-weight: 900; color: #facc15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btn-rename { background: #334155; color: #e2e8f0; border: none; border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+  .btn-rename:hover { background: #475569; }
+  .os-badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: #334155; color: #e2e8f0; flex-shrink: 0; }
   .meta { font-size: 13px; color: #cbd5e1; line-height: 1.6; }
   .time { font-size: 12px; color: #94a3b8; margin-top: 8px; }
   .empty { text-align: center; color: #94a3b8; padding: 60px 16px; font-size: 15px; }
@@ -46,6 +49,19 @@ const FIREBASE_CONFIG = {
 firebase.initializeApp(FIREBASE_CONFIG);
 const db = firebase.database();
 
+const ALIAS_KEY = 'tm_monitor_aliases';
+function getAliases() {
+  try { return JSON.parse(localStorage.getItem(ALIAS_KEY) || '{}'); }
+  catch (e) { return {}; }
+}
+function saveAlias(id, name) {
+  const aliases = getAliases();
+  const trimmed = (name || '').trim();
+  if (trimmed) aliases[id] = trimmed;
+  else delete aliases[id];
+  localStorage.setItem(ALIAS_KEY, JSON.stringify(aliases));
+}
+
 function timeAgo(ts) {
   if (!ts) return '-';
   const sec = Math.floor((Date.now() - ts) / 1000);
@@ -57,13 +73,15 @@ function timeAgo(ts) {
   return `${Math.floor(hr / 24)}일 전`;
 }
 
-db.ref('monitor_sessions').on('value', (snap) => {
-  const data = snap.val() || {};
+let lastSnapshotData = {};
+
+function renderList(data) {
   const listEl = document.getElementById('list');
   const emptyEl = document.getElementById('empty');
   const countEl = document.getElementById('userCount');
+  const aliases = getAliases();
 
-  const items = Object.entries(data)
+  const items = Object.entries(data || {})
     .map(([id, val]) => ({ id, ...val }))
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
@@ -77,11 +95,15 @@ db.ref('monitor_sessions').on('value', (snap) => {
   emptyEl.style.display = 'none';
 
   items.forEach((u, idx) => {
+    const displayName = aliases[u.id] || `유저${idx + 1}`;
     const card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = `
       <div class="card-top">
-        <div class="user-name">유저${idx + 1}</div>
+        <div class="name-wrap">
+          <div class="user-name">${displayName}</div>
+          <button type="button" class="btn-rename">✏️ 이름</button>
+        </div>
         <div class="os-badge">${u.os || '기타'}</div>
       </div>
       <div class="meta">
@@ -90,11 +112,24 @@ db.ref('monitor_sessions').on('value', (snap) => {
       </div>
       <div class="time">최근 활동: ${timeAgo(u.updatedAt)} (${u.id.slice(-6)})</div>
     `;
+    card.querySelector('.btn-rename').onclick = (e) => {
+      e.stopPropagation();
+      const input = prompt('이 유저의 별명을 입력하세요 (비우면 기본 이름으로 복구)', aliases[u.id] || '');
+      if (input !== null) {
+        saveAlias(u.id, input);
+        renderList(lastSnapshotData);
+      }
+    };
     card.onclick = () => {
       window.open(`index.html?monitor=${encodeURIComponent(u.id)}`, '_blank');
     };
     listEl.appendChild(card);
   });
+}
+
+db.ref('monitor_sessions').on('value', (snap) => {
+  lastSnapshotData = snap.val() || {};
+  renderList(lastSnapshotData);
 });
 </script>
 </body>
