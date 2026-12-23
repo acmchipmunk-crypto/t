@@ -1591,11 +1591,16 @@ function saveScreenState() {
 }
 
 function goBack() {
+    if (new URLSearchParams(window.location.search).has('monitor')) {
+        location.href = 'monitor.html';
+        return;
+    }
     if (currentScreenMode === 'main' || currentScreenMode === 'lock') {
         if (currentScreenMode === 'main') forceSaveAllData();
         showEntryScreen();
     }
 }
+
 
 
 
@@ -3749,7 +3754,7 @@ else {
             const hasClothes = hasOpt(['스키복', '의류', 'clothes']);
             const hasEquip = hasOpt(['장비', 'equipment']);
 
-            if (g.langContext === 'CN') {
+                        if (g.langContext === 'CN') {
                 msgText =
 `我是明天的導遊 Mr.shin
 家庭号(${g.repNum})
@@ -3758,11 +3763,11 @@ else {
 請大家明天早上退房後，9點40分在大廳集合。
 
 請確認您是否需要以下項目，並告訴我：
-A. 纜車 7小時 (${hasLift ? '已包含' : '6萬'})
-B. 安全帽 (${hasHelmet ? '已包含' : '2萬'})
-C. 護具一套 (${hasProtect ? '已包含' : '1.5萬'})
-D. 滑雪服 (${hasClothes ? '已包含' : '2萬'})
-E. 裝備 (${hasEquip ? '已包含' : '3萬'})
+A. 裝備+纜車 8小時 (${(hasEquip && hasLift) ? '已包含' : '平日6萬 / 週末·國定假日7萬'})
+B. 纜車 8小時 (${hasLift ? '已包含' : '平日5萬 / 週末·國定假日6萬'})
+C. 安全帽 (${hasHelmet ? '已包含' : '2萬'})
+D. 護具一套 (${hasProtect ? '已包含' : '1.5萬'})
+E. 滑雪服 (${hasClothes ? '已包含' : '2萬'})
 確認沒問題的話，請回覆 (ok)`;
             } else {
                 msgText =
@@ -3774,14 +3779,15 @@ Please check out tomorrow morning and meet at the lobby by 9:40 AM.
 
 Please let me know if you need any of the following items:
 
-A. Lift Ticket 7 hours (${hasLift ? 'Included' : '60,000 won'})
-B. Helmet (${hasHelmet ? 'Included' : '20,000 won'})
-C. Protective Gear Set (${hasProtect ? 'Included' : '15,000 won'})
-D. Ski Clothes (${hasClothes ? 'Included' : '20,000 won'})
-E. Equipment (${hasEquip ? 'Included' : '30,000 won'})
+A. Equipment + Lift 8 hours (${(hasEquip && hasLift) ? 'Included' : '60,000 won Weekday / 70,000 won Weekend & Holiday'})
+B. Lift Ticket 8 hours (${hasLift ? 'Included' : '50,000 won Weekday / 60,000 won Weekend & Holiday'})
+C. Helmet (${hasHelmet ? 'Included' : '20,000 won'})
+D. Protective Gear Set (${hasProtect ? 'Included' : '15,000 won'})
+E. Ski Clothes (${hasClothes ? 'Included' : '20,000 won'})
 
 Please reply with (ok) to confirm.`;
             }
+
         } else {
             // --- 1. 조건부 발송 변수 세팅 ---
             let varShoe = "";

@@ -92,7 +92,8 @@ function renderList(data) {
   const aliases = getAliases();
   const now = Date.now();
 
-  const items = Object.entries(data || {})
+  // 14일 이내 데이터 추출
+  const rawItems = Object.entries(data || {})
     .map(([key, val]) => {
       const deviceId = (val && val.deviceId) ? val.deviceId : key.split('__')[0];
       const room = (val && val.room) ? val.room : '';
@@ -102,12 +103,25 @@ function renderList(data) {
       const lastTs = u.updatedAt || u.createdAt || 0;
       if (lastTs && now - lastTs > MONITOR_TTL_MS) return false;
       return true;
-    })
-    .sort((a, b) => {
-      const dateCmp = String(b.room).localeCompare(String(a.room));
-      if (dateCmp !== 0) return dateCmp;
-      return (b.updatedAt || 0) - (a.updatedAt || 0);
     });
+
+  // 같은 기기ID + 같은 날짜(room) 중복 제거 (가장 최신 1건만 유지)
+  const dedupMap = new Map();
+  rawItems.forEach((u) => {
+    const groupKey = `${u.deviceId}__${u.room}`;
+    const existing = dedupMap.get(groupKey);
+    const uTs = u.updatedAt || u.createdAt || 0;
+    const eTs = existing ? (existing.updatedAt || existing.createdAt || 0) : -1;
+    if (!existing || uTs > eTs) {
+      dedupMap.set(groupKey, u);
+    }
+  });
+
+  const items = Array.from(dedupMap.values()).sort((a, b) => {
+    const dateCmp = String(b.room).localeCompare(String(a.room));
+    if (dateCmp !== 0) return dateCmp;
+    return (b.updatedAt || 0) - (a.updatedAt || 0);
+  });
 
   countEl.innerText = `총 ${items.length}건`;
   listEl.innerHTML = '';
