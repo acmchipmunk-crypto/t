@@ -163,9 +163,10 @@ function renderList(data) {
         renderList(lastSnapshotData);
       }
     };
-    card.onclick = () => {
-      window.open(`index.html?monitor=${encodeURIComponent(u.key)}&name=${encodeURIComponent(displayName)}`, '_blank');
+        card.onclick = () => {
+      location.href = `index.html?monitor=${encodeURIComponent(u.key)}&name=${encodeURIComponent(displayName)}`;
     };
+
     listEl.appendChild(card);
   });
 }
