@@ -48,7 +48,7 @@ const FIREBASE_CONFIG = {
   measurementId: "G-8BSZDRDCFN"
 };
 
-const MONITOR_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14일(2주) 보관
+const MONITOR_TTL_MS = 3 * 24 * 60 * 60 * 1000; // 3일 보관 후 자동 영구 삭제
 
 firebase.initializeApp(FIREBASE_CONFIG);
 const db = firebase.database();
@@ -83,6 +83,21 @@ function timeAgo(ts) {
   return `${Math.floor(hr / 24)}일 전`;
 }
 
+// 만료된 공유 링크(shares)도 열 때마다 자동 청소
+function cleanupExpiredShares() {
+  const now = Date.now();
+  db.ref('shares').once('value').then((snap) => {
+    const data = snap.val() || {};
+    Object.entries(data).forEach(([key, val]) => {
+      const exp = val && val.expiresAt ? val.expiresAt : 0;
+      const created = val && val.createdAt ? val.createdAt : 0;
+      if ((exp && now > exp) || (!exp && created && now - created > MONITOR_TTL_MS)) {
+        db.ref('shares/' + key).remove().catch(() => {});
+      }
+    });
+  }).catch(() => {});
+}
+
 let lastSnapshotData = {};
 
 function renderList(data) {
@@ -92,7 +107,7 @@ function renderList(data) {
   const aliases = getAliases();
   const now = Date.now();
 
-  // 14일 이내 데이터 추출
+  // 3일 초과 데이터는 Firebase에서 영구 삭제
   const rawItems = Object.entries(data || {})
     .map(([key, val]) => {
       const deviceId = (val && val.deviceId) ? val.deviceId : key.split('__')[0];
@@ -101,7 +116,10 @@ function renderList(data) {
     })
     .filter((u) => {
       const lastTs = u.updatedAt || u.createdAt || 0;
-      if (lastTs && now - lastTs > MONITOR_TTL_MS) return false;
+      if (lastTs && now - lastTs > MONITOR_TTL_MS) {
+        db.ref('monitor_sessions/' + u.key).remove().catch(() => {});
+        return false;
+      }
       return true;
     });
 
@@ -163,7 +181,7 @@ function renderList(data) {
         renderList(lastSnapshotData);
       }
     };
-        card.onclick = () => {
+    card.onclick = () => {
       location.href = `index.html?monitor=${encodeURIComponent(u.key)}&name=${encodeURIComponent(displayName)}`;
     };
 
@@ -171,6 +189,7 @@ function renderList(data) {
   });
 }
 
+cleanupExpiredShares();
 db.ref('monitor_sessions').on('value', (snap) => {
   lastSnapshotData = snap.val() || {};
   renderList(lastSnapshotData);

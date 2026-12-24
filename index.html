@@ -5883,7 +5883,7 @@ const FIREBASE_CONFIG = {
 };
 
 const SHARE_TTL_MS = 24 * 60 * 60 * 1000;
-const MONITOR_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 모니터링 14일(2주) 유지
+const MONITOR_TTL_MS = 3 * 24 * 60 * 60 * 1000; // 모니터링 3일 유지 후 삭제
 let shareDb = null;
 let shareSyncTimer = null;
 let isReadOnlyShareMode = false;
@@ -5989,12 +5989,28 @@ function scheduleShareSync() {
             db.ref('shares/' + shareId).set(payload).catch(() => {});
         }
 
-                        // 2) 개발자 실시간 모니터링용 자동 동기화 (날짜별 + 기기별 보관, 14일 유지)
+                                                // 2) 개발자 실시간 모니터링용 자동 동기화 (개인정보 제거, 3일 유지)
         if (localStorage.getItem('tm_ignore_log') === '1') return;
         const deviceId = getDeviceId();
         const roomKey = (currentActiveRoom || 'unknown').replace(/[.#$/\[\]]/g, '_');
         const sessionKey = `${deviceId}__${roomKey}`;
         const monitorPayload = buildSharePayload(Date.now() + MONITOR_TTL_MS);
+
+        const stripPii = (obj) => {
+            if (!obj || typeof obj !== 'object') return obj;
+            const copy = { ...obj };
+            delete copy.phone;
+            delete copy.email;
+            delete copy.messenger;
+            delete copy.resNo;
+            delete copy.memberNames;
+            delete copy.name;
+            return copy;
+        };
+        monitorPayload.map1 = (monitorPayload.map1 || []).map(stripPii);
+        monitorPayload.map2 = (monitorPayload.map2 || []).map(stripPii);
+        monitorPayload.groups = (monitorPayload.groups || []).map(stripPii);
+
         monitorPayload.deviceId = deviceId;
         monitorPayload.os = getDeviceOs();
         monitorPayload.updatedAt = Date.now();
