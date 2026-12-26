@@ -3726,7 +3726,8 @@ else {
         let baseTemplate = (g.langContext === 'CN') ? chnTemplate : engTemplate;
 
                 if (g.paxType === 'D2' || g.paxType === 'D3') {
-            const rawOptSrc = ((g.productName || "") + "\n" + (g.note || "")).toLowerCase();
+            const rawOptSrc = (g.productName || "").toLowerCase();
+
             const excludedParts = [];
             const parseOptText = (text) => {
                 let cleaned = text.replace(/[^\n;]*?(?:불포함|미포함|제외)/g, (seg) => {
