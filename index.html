@@ -4796,7 +4796,8 @@ function clearData() {
 function updateHeader1(seatMap) {
     let counts = { '홍대':0, '명동':0, '동대문':0, '강남':0, '잠실':0, '현장':0, '기타':0 };
     let boarded = { '홍대':0, '명동':0, '동대문':0, '강남':0, '잠실':0, '현장':0, '기타':0 };
-    let lang = { 'EN':0, 'CN':0 };
+        let lang = { 'EN':0, 'CN':0 };
+    let skiStats = { enSki: 0, cnSki: 0, enBoard: 0, cnBoard: 0 };
     let total = 0;
     let teamSet = new Set();
 
@@ -4817,8 +4818,15 @@ function updateHeader1(seatMap) {
         counts[key]++;
         if (seat.isBoarded) boarded[key]++;
 
-        if (seat.langContext === 'EN') lang['EN']++;
-        else if (seat.langContext === 'CN') lang['CN']++;
+        if (seat.langContext === 'EN') {
+            lang['EN']++;
+            if (seat.isSki) skiStats.enSki++;
+            if (seat.isBoard) skiStats.enBoard++;
+        } else if (seat.langContext === 'CN') {
+            lang['CN']++;
+            if (seat.isSki) skiStats.cnSki++;
+            if (seat.isBoard) skiStats.cnBoard++;
+        }
 
         if (seat.repNum) {
             let firstChar = String(seat.repNum).trim().charAt(0).toUpperCase();
@@ -4826,8 +4834,28 @@ function updateHeader1(seatMap) {
         }
     }
 
-    let emptySeats = (seatMap.length - 1) - total;
-    if (emptySeats < 0) emptySeats = 0;
+    let hasSkiOrBoard = (skiStats.enSki + skiStats.cnSki + skiStats.enBoard + skiStats.cnBoard) > 0;
+    let skiGridHtml = hasSkiOrBoard ? `
+        <div class="sum-ski-grid">
+            <div class="sum-ski-card ${skiStats.enSki ? 'ski' : 'zero'}">
+                <div class="sum-ski-label">영스</div>
+                <div class="sum-ski-val">${skiStats.enSki}<span class="unit-sm">명</span></div>
+            </div>
+            <div class="sum-ski-card ${skiStats.cnSki ? 'ski' : 'zero'}">
+                <div class="sum-ski-label">중스</div>
+                <div class="sum-ski-val">${skiStats.cnSki}<span class="unit-sm">명</span></div>
+            </div>
+            <div class="sum-ski-card ${skiStats.enBoard ? 'board' : 'zero'}">
+                <div class="sum-ski-label">영보</div>
+                <div class="sum-ski-val">${skiStats.enBoard}<span class="unit-sm">명</span></div>
+            </div>
+            <div class="sum-ski-card ${skiStats.cnBoard ? 'board' : 'zero'}">
+                <div class="sum-ski-label">중보</div>
+                <div class="sum-ski-val">${skiStats.cnBoard}<span class="unit-sm">명</span></div>
+            </div>
+        </div>
+    ` : '';
+
 
     let busNo = document.getElementById('busNumberInput').value || "";
     let teamLabel = teamSet.size > 0 ? Array.from(teamSet).sort().join(', ') : '';
@@ -4896,7 +4924,6 @@ function updateHeader1(seatMap) {
         `;
     }).join('');
 
-    let emptyClass = (emptySeats === 0 && total > 0) ? 'zero' : '';
     let busBadgeText = busNo ? `BUS ${busNo}` : 'BUS 미정';
 
     document.getElementById('pickupSummary1').innerHTML = `
@@ -4912,14 +4939,10 @@ function updateHeader1(seatMap) {
                 </div>
             </div>
             <div class="sum-body">
-                <div class="sum-kpi-grid">
+                <div class="sum-kpi-grid cols-3">
                     <div class="sum-kpi">
                         <div class="sum-kpi-label">총원</div>
                         <div class="sum-kpi-val">${total}<span class="unit-sm">명</span></div>
-                    </div>
-                    <div class="sum-kpi">
-                        <div class="sum-kpi-label">잔여</div>
-                        <div class="sum-kpi-val ${emptyClass}">${emptySeats}<span class="unit-sm">석</span></div>
                     </div>
                     <div class="sum-kpi">
                         <div class="sum-kpi-label">EN</div>
@@ -4930,6 +4953,7 @@ function updateHeader1(seatMap) {
                         <div class="sum-kpi-val cn">${lang['CN']}<span class="unit-sm">명</span></div>
                     </div>
                 </div>
+                ${skiGridHtml}
                 <div class="sum-time-box">${timeRowsHtml}</div>
                 <div class="sum-stop-header">
                     <span>지점별 현황</span>
