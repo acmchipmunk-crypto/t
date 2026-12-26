@@ -3693,10 +3693,11 @@ function renderMessages(allGroups, seatMap1, seatMap2, isFit) {
             userTime = tM; 
             if (isFit) {
                 userPlaceEN = "Myeongdong Station Exit 3 (NOT Yejang!! It is Myeongdong Exit 3!!)";
-                userPlaceCN = "明洞站 3號出口 (絕對不是艺场公园!! 是明洞 3號出口!!)";
+                                userPlaceCN = "明洞站 3號出口 (絕對不是藝場公園!! 是明洞 3號出口!!)";
             } else {
                 userPlaceEN = "Yejang Park Bus Parking Lot\n(Video Guide: https://youtube.com/shorts/R0DhWb4QgDc?si=cCDJVkGFSz0imKmC)"; 
-                userPlaceCN = "艺场公园巴士停车场\n(路线视频: https://youtube.com/shorts/R0DhWb4QgDc?si=cCDJVkGFSz0imKmC)";
+                                userPlaceCN = "藝場公園巴士停車場\n(路線影片: https://youtube.com/shorts/R0DhWb4QgDc?si=cCDJVkGFSz0imKmC)";
+
             }
         } else if (loc.includes('동대문')) { 
             userTime = tD; 
@@ -3716,7 +3717,8 @@ function renderMessages(allGroups, seatMap1, seatMap2, isFit) {
 else { 
             userTime = `${tH} / ${tM} / ${tD} / ${tG} / ${tJ}`; 
             userPlaceEN = "Hongik Univ. Exit 8 / Yejang Park / Dongdaemun Exit 11 / Gangnam Exit 1 / Jamsil Exit 4"; 
-            userPlaceCN = "弘大 8號 / 艺场公园 / 東大門 11號 / 江南 1號 / 蠶室 4號";
+                        userPlaceCN = "弘大 8號 / 藝場公園 / 東大門 11號 / 江南 1號 / 蠶室 4號";
+
         }
 
 
@@ -3760,7 +3762,8 @@ else {
                         if (g.langContext === 'CN') {
                 msgText =
 `我是明天的導遊 Mr.shin
-家庭号(${g.repNum})
+家庭號(${g.repNum})
+
 座位(${seatStr})
 
 請大家明天早上退房後，9點40分在大廳集合。
@@ -3815,7 +3818,8 @@ Please reply with (ok) to confirm.`;
             if (rawData.includes('강촌') || rawData.includes('가평')) {
                 if (!g.isBike) {
                     if (g.langContext === 'CN') {
-                        varBike = "\n*无指定自行车，将与其他队伍共乘";
+                                                varBike = "\n*無指定自行車，將與其他隊伍共乘";
+
                     } else {
                         varBike = "\n*No designated bike. You may share with others";
                     }
@@ -3825,7 +3829,8 @@ Please reply with (ok) to confirm.`;
             let varLuggage = "";
             if (isFit) {
                 if (g.langContext === 'CN') {
-                    varLuggage = "\n*大件行李和婴儿车不允许携带。";
+                                        varLuggage = "\n*大件行李和嬰兒車不允許攜帶。";
+
                 } else {
                     varLuggage = "\n*Large luggage and strollers are not allowed.";
                 }
