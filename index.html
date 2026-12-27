@@ -153,7 +153,7 @@
 
   .capture-wrapper { margin-bottom: 30px; border: 5px solid #eee; position: relative; }
 
-  #captureArea1, #captureArea2 { background: white; padding: 15px 5px; border-radius: 0; width: 100%; max-width: 500px; margin: 0 auto; box-sizing: border-box; }
+    #captureArea1, #captureArea2, #captureArea3 { background: white; padding: 15px 5px; border-radius: 0; width: 100%; max-width: 500px; margin: 0 auto; box-sizing: border-box; }
 
   
 
@@ -194,6 +194,11 @@
       background: #312E81;
       align-items: center;
   }
+  .sum-top.resort {
+      background: #0F766E;
+      align-items: center;
+  }
+
   .sum-top-left {
       display: flex;
       flex-direction: column;
@@ -479,13 +484,16 @@
 
   .grp-id.long-text { font-size: 20px; letter-spacing: -1px; }
 
-  .info-badge { background: rgba(255,255,255,0.85); border-radius: 12px; padding: 3px 6px; text-align: center; font-size: 11px; font-weight: 900; box-shadow: 0 1px 2px rgba(0,0,0,0.1); width: 95%; margin-top: auto; margin-bottom: 2px; white-space: nowrap; }
+    .info-badge { background: rgba(255,255,255,0.85); border-radius: 12px; padding: 3px 6px; text-align: center; font-size: 11px; font-weight: 900; box-shadow: 0 1px 2px rgba(0,0,0,0.1); width: 95%; margin-top: auto; margin-bottom: 2px; white-space: nowrap; box-sizing: border-box; }
 
-  
+  .seat .info-badge { display: flex; align-items: center; justify-content: center; gap: 1px; width: 98%; padding: 2px 1px; font-size: 9.5px; letter-spacing: -0.5px; overflow: hidden; }
+  .last-row-45 .seat .info-badge { font-size: 8.5px; }
 
   .neutral-text { color: #555; } 
 
   .day-tag { color: white; padding: 1px 4px; border-radius: 4px; margin-right: 3px; font-size: 10px; vertical-align: middle; }
+  .seat .day-tag { padding: 1px 2px; border-radius: 3px; margin-right: 1px; font-size: 8.5px; line-height: 1.1; letter-spacing: -0.4px; flex-shrink: 0; }
+  .seat .origin-badge { width: 13px; height: 13px; line-height: 13px; font-size: 8px; margin-left: 1px; flex-shrink: 0; }
 
   .tag-d1 { background-color: #1976d2; } .tag-d2 { background-color: #d32f2f; } .tag-d3 { background-color: #7b1fa2; } .tag-stay { background-color: #ff9800; }
 
@@ -1265,6 +1273,16 @@
   </div>
 </div>
 
+<div class="capture-wrapper" id="captureWrapper3" style="display:none;">
+  <div id="captureArea3" style="display:none;">
+    <div class="bus-header">
+      <div class="pickup-summary" id="pickupSummary3">준비중...</div>
+      <div class="bus-date" id="dateDisplay3">2026-00-00</div>
+    </div>
+    <div class="bus-grid" id="busGrid3"></div>
+  </div>
+</div>
+
 
 
 
@@ -1427,7 +1445,7 @@
         </div>
     </div>
 
-    <div style="margin-bottom: 10px;">
+        <div style="margin-bottom: 25px;">
         <div style="font-weight: 900; color: #00695c; margin-bottom: 10px; font-size:14px;">4. 하단 상태 및 옵션 태그</div>
         <div style="background: #f5f5f5; padding: 12px; border-radius: 8px; font-size: 13px; line-height: 2.2; border: 1px solid #e0e0e0;">
             <span class="day-tag tag-zip">Z</span> 짚라인 &nbsp;
@@ -1435,9 +1453,9 @@
             <span class="day-tag tag-bike">지</span> 지정바이크 &nbsp;
             <span class="day-tag tag-jam">쨈</span> 딸기잼체험 &nbsp;<br>
 
-            <span class="day-tag tag-d1">D1</span> 1일차 &nbsp;
-            <span class="day-tag tag-d2">D2</span> 2일차 &nbsp;
-            <span class="day-tag tag-d3">D3</span> 3일차 &nbsp;<br>
+            <span class="day-tag tag-d1">D1/2</span> <span class="day-tag tag-d1">D1/3</span> 1일차(파랑) &nbsp;
+            <span class="day-tag tag-d2">D2/2</span> <span class="day-tag tag-d2">D2/3</span> 2일차(빨강) &nbsp;
+            <span class="day-tag tag-d3">D3/3</span> 3일차(보라) &nbsp;<br>
             <span class="day-tag tag-hot">H</span> HOT &nbsp;
             <span class="day-tag tag-moving">무</span> 무빙워크 &nbsp;
             <span class="day-tag tag-shuttle">셔</span> 셔틀 &nbsp;
@@ -1446,7 +1464,23 @@
             <span class="day-tag tag-best">노리</span> 리프트미포함
         </div>
     </div>
+
+    <div style="margin-bottom: 10px;">
+        <div style="font-weight: 900; color: #00695c; margin-bottom: 10px; font-size:14px;">5. 맵 구성 안내 (다일 투어 분리 관리)</div>
+        <div style="background: #f5f5f5; padding: 12px; border-radius: 8px; font-size: 13px; line-height: 1.75; border: 1px solid #e0e0e0;">
+            <div><b>• 맵1 (출발 버스):</b> 일반 당일투어, <span class="day-tag tag-d1">D1/2</span>, <span class="day-tag tag-d1">D1/3</span> 손님 배치</div>
+            <div><b>• 맵2 (복귀 버스):</b> 일반 당일투어(회색 동기화), <span class="day-tag tag-d2">D2/2</span>, <span class="day-tag tag-d3">D3/3</span> 복귀 손님 배치</div>
+            <div><b>• 맵3 (스키장 · D2/3 전용):</b> <span class="day-tag tag-d2">D2/3</span> 손님 전용 (오고 가는 버스 미탑승 · 리프트 카드 및 장비 관리용)</div>
+            <div style="margin-top: 6px; font-size: 12px; color: #455a64;">
+                - <b>자동 표시:</b> <span class="day-tag tag-d2">D2/3</span> 손님이 있는 날에만 FIT 방식(4열·가족별 구분선)으로 표시됩니다.<br>
+                - <b>상단 보드:</b> 총원만 표시하며 <b>📸 저장</b> 버튼으로 이미지 저장이 가능합니다.<br>
+                - <b>기능 연동:</b> 롱프레스(연락됨 · 탑승 완료 · 노쇼 안녕 · 와츠앱 열기 · 후기 안씀) 및 실시간 공유/모니터링이 맵1·맵2와 동일하게 연동됩니다.<br>
+                - <b>안내 기준:</b> 1일차(파랑), 2일차(빨강), 3일차(보라) 색상 규칙은 몇박몇일과 무관하게 일차 기준으로 통일됩니다.
+            </div>
+        </div>
+    </div>
 </div>
+
 
 
 
@@ -1569,6 +1603,55 @@ const CONFIG = {
 let currentSeatMap1 = [];
 
 let currentSeatMap2 = [];
+
+let currentSeatMap3 = [];
+
+function extractDayInfo(productName, parts, location) {
+    const lowerP = String(productName || '').toLowerCase();
+    const dayMatch = lowerP.match(/day[\s-]*(\d+)/i);
+    const stayMatch = lowerP.match(/(\d+)\s*박\s*(\d+)\s*일/);
+    let paxType = 'General';
+    let dayNum = dayMatch ? parseInt(dayMatch[1], 10) : 0;
+    const totalDays = stayMatch ? parseInt(stayMatch[2], 10) : 0;
+
+    if (dayNum === 1) paxType = 'D1';
+    else if (dayNum === 2) paxType = 'D2';
+    else if (dayNum === 3) paxType = 'D3';
+
+    if (paxType === 'General') {
+        const pArr = Array.isArray(parts) ? parts : [];
+        const loc = String(location || '');
+        if (loc.includes('스키장') || loc.includes('Resort') || pArr.some(p => /^day[\s-]*2$/i.test(p))) {
+            paxType = 'D2';
+            dayNum = 2;
+        } else if (pArr.some(p => /^day[\s-]*3$/i.test(p))) {
+            paxType = 'D3';
+            dayNum = 3;
+        }
+    }
+
+    const dayLabel = (dayNum > 0)
+        ? (totalDays > 0 ? `D${dayNum}/${totalDays}` : `D${dayNum}`)
+        : '';
+
+    return { paxType, dayLabel };
+}
+
+function getDayLabel(obj) {
+    if (!obj) return '';
+    if (obj.dayLabel) return obj.dayLabel;
+    if (obj.productName) {
+        const info = extractDayInfo(obj.productName, [], obj.location);
+        if (info.dayLabel) return info.dayLabel;
+    }
+    if (obj.paxType === 'D1' || obj.paxType === 'D2' || obj.paxType === 'D3') return obj.paxType;
+    return '';
+}
+
+function isD23Guest(obj) {
+    return getDayLabel(obj) === 'D2/3';
+}
+
 
 let selectedSeat = { busNum: 0, idx: -1 };
 
@@ -1750,9 +1833,10 @@ function enterRoom(roomName) {
         const days = ['일','월','화','수','목','금','토'];
         let d = new Date(parts[0], parseInt(parts[1])-1, parts[2]);
         let dateDisplayStr = `${roomName} (${days[d.getDay()]})`;
-        document.getElementById('dateDisplay1').innerText = dateDisplayStr;
+                document.getElementById('dateDisplay1').innerText = dateDisplayStr;
         document.getElementById('dateDisplay2').innerText = dateDisplayStr;
-        
+        document.getElementById('dateDisplay3').innerText = dateDisplayStr;
+       
         let yymmdd = parts[0].slice(2) + parts[1] + parts[2];
         document.getElementById('vcardDate').value = yymmdd;
     } else {
@@ -1785,16 +1869,20 @@ function lsKey(key) {
 
 
 function loadAllDataForRoom() {
-    currentSeatMap1 = [];
+        currentSeatMap1 = [];
     currentSeatMap2 = [];
+    currentSeatMap3 = [];
         msgListGroups = [];
     priorityQueue = ['solo', 'CN'];
     selectedSeat = { busNum: 0, idx: -1 };
     document.getElementById('busGrid1').innerHTML = '';
     document.getElementById('busGrid2').innerHTML = '';
+    document.getElementById('busGrid3').innerHTML = '';
     document.getElementById('pickupSummary1').innerHTML = '준비중...';
     document.getElementById('pickupSummary2').innerHTML = '준비중...';
+    document.getElementById('pickupSummary3').innerHTML = '준비중...';
     document.getElementById('captureArea2').style.display = 'none';
+    toggleMap3(false);
     document.querySelectorAll('#msgList').forEach(el => el.innerHTML = '');
     document.getElementById('msgSection').style.display = 'none';
     document.querySelectorAll('.criteria').forEach(chk => {
@@ -2531,19 +2619,10 @@ else {
     let isItalian = line.includes('이탈리아') || lineLower.includes('italian') || globalTitle.includes('이탈리아') || globalTitle.includes('italian');
     let isGarden = line.includes('수목원') || line.includes('아침고요') || lineLower.includes('garden') || globalTitle.includes('수목원') || globalTitle.includes('아침고요') || globalTitle.includes('garden');
 
-        let lowerP = productName.toLowerCase();
+            const dayInfo = extractDayInfo(productName, parts, location);
+    paxType = dayInfo.paxType;
+    let dayLabel = dayInfo.dayLabel;
 
-    if (/day[\s-]*1/i.test(lowerP)) { paxType = 'D1'; }
-    else if (/day[\s-]*2/i.test(lowerP)) { paxType = 'D2'; }
-    else if (/day[\s-]*3/i.test(lowerP)) { paxType = 'D3'; }
-
-        if (paxType === 'General') {
-        if (location.includes('스키장') || location.includes('Resort') || parts.some(p => /^day[\s-]*2$/i.test(p))) {
-            paxType = 'D2';
-        } else if (parts.some(p => /^day[\s-]*3$/i.test(p))) {
-            paxType = 'D3';
-        }
-    }
 
     if (paxType === 'D2' || paxType === 'D3') {
         optLesson = false;
@@ -2588,7 +2667,7 @@ else {
       phone: parsedInfo.fullNumber, 
       count: count, location: location, note: note,
       country: parsedInfo.country, langContext: langContext, gender: gender, appType: appType, messenger: parsedInfo.messenger, isGrouped: false,
-                              paxType: paxType, isStay: isStay, isBoard: isBoard, isSki: isSki, skiCount: skiCount, boardCount: boardCount, isNoLesson: isNoLesson,
+                                                            paxType: paxType, dayLabel: dayLabel, isStay: isStay, isBoard: isBoard, isSki: isSki, skiCount: skiCount, boardCount: boardCount, isNoLesson: isNoLesson,
 
                                                                                           isSancheoneo: !isSkiTour, isHot: isHot, isFull: isFull, isMoving: isMoving, isChair: isChair, isSightseeing: isSightseeing, isSled: isSled, isShuttle: isShuttle, isBest: isBest, isZip: isZip, zipCount: zipCount, isHanbok: isHanbok, hanbokCount: hanbokCount, isBike: isBike, isJam: isJam, isNami: isNami, isAlpaca: isAlpaca,
 
@@ -2687,11 +2766,18 @@ function createGroupsFromEntries(entries) {
         let uniqueTags = [...new Set(currentGroupMembers.map(m => m.originTag))];
         let combinedOrigin = uniqueTags.join('');
 
-        let groupType = 'General';
-        if(currentGroupMembers.some(m => m.paxType === 'D3')) groupType = 'D3';
-        else if(currentGroupMembers.some(m => m.paxType === 'D2')) groupType = 'D2';
-        else if(currentGroupMembers.some(m => m.paxType === 'D1')) groupType = 'D1';
-        if (groupType === 'D1' && currentGroupMembers.some(m => m.paxType === 'General')) groupType = 'D1';
+                let groupType = 'General';
+        let groupDayLabel = '';
+        const dayOrder = ['D3', 'D2', 'D1'];
+        for (const dt of dayOrder) {
+            const matched = currentGroupMembers.filter(m => m.paxType === dt);
+            if (matched.length > 0) {
+                groupType = dt;
+                const withLabel = matched.find(m => m.dayLabel);
+                groupDayLabel = withLabel ? withLabel.dayLabel : dt;
+                break;
+            }
+        }
 
         let gLift = currentGroupMembers.some(m => m.options.lift);
         let gGear = currentGroupMembers.some(m => m.options.gear);
@@ -2704,7 +2790,7 @@ function createGroupsFromEntries(entries) {
             repNum: rep.id, 
             count: totalC, name: rep.name, country: rep.country, gender: rep.gender,
             langContext: rep.langContext, appType: rep.appType, location: rep.location, 
-            phone: rep.phone, messenger: rep.messenger, paxType: groupType, 
+                        phone: rep.phone, messenger: rep.messenger, paxType: groupType, dayLabel: groupDayLabel,
                         isStay: currentGroupMembers.some(m => m.isStay), 
                         isBoard: currentGroupMembers.some(m => m.isBoard), 
             memberBoardList: currentGroupMembers.flatMap(m => {
@@ -3030,7 +3116,7 @@ function runAI() {
 
 
 
-    let listReturnOnly = msgListGroups.filter(g => g.paxType === 'D2' || g.paxType === 'D3');
+        let listReturnOnly = msgListGroups.filter(g => (g.paxType === 'D2' || g.paxType === 'D3') && !isD23Guest(g));
 
     toggleMap2(listReturnOnly.length > 0); 
 
@@ -3078,6 +3164,26 @@ function runAI() {
         let seatNum = emptySeatsMap2[k]; currentSeatMap2[seatNum] = d23Passengers[pIdx]; pIdx++;
 
     }
+
+    // [맵3: D2/3 스키장 전용] FIT 방식 4열 배치 (버스 미탑승)
+    let listD23 = msgListGroups.filter(g => isD23Guest(g));
+    toggleMap3(listD23.length > 0);
+    if (direction === 'front') listD23.sort((a,b) => calculateScore(b) - calculateScore(a));
+    else listD23.sort((a,b) => calculateScore(a) - calculateScore(b));
+
+    currentSeatMap3 = [null];
+    listD23.forEach((grp) => {
+        grp.color = getPickColor(grp); setGroupMeta(grp);
+        for (let k = 0; k < grp.count; k++) {
+            currentSeatMap3.push({
+                ...grp,
+                count: 1,
+                isBoard: (grp.memberBoardList && grp.memberBoardList[k]) ? true : false,
+                isSki: (grp.memberSkiList && grp.memberSkiList[k]) ? true : false,
+                isNoLesson: (grp.memberNoLessonList && grp.memberNoLessonList[k]) ? true : false
+            });
+        }
+    });
 
 
 
@@ -3145,13 +3251,17 @@ function redrawAll(busSize, isFit) {
 
     // [수정] isFit 플래그를 renderBus에 전달
 
-    renderBus(currentSeatMap1, busSize, 'busGrid1', 1, isFit); 
+        renderBus(currentSeatMap1, busSize, 'busGrid1', 1, isFit); 
 
     renderBus(currentSeatMap2, busSize, 'busGrid2', 2, isFit);
+
+    renderFitBus(currentSeatMap3, 'busGrid3', 3);
 
     updateHeader1(currentSeatMap1); 
 
     updateHeader2(currentSeatMap2);
+
+    updateHeader3(currentSeatMap3);
 
 }
 
@@ -3453,13 +3563,10 @@ if (data.isBike) tagsHtml += `<span class="day-tag tag-bike">지</span>`;
 if (data.isJam) tagsHtml += `<span class="day-tag tag-jam">쨈</span>`;
 
 
-    if (data.paxType === 'D1') tagsHtml += `<span class="day-tag tag-d1">D1</span>`;
-
-
-
-
-    if (data.paxType === 'D2') tagsHtml += `<span class="day-tag tag-d2">D2</span>`;
-    if (data.paxType === 'D3') tagsHtml += `<span class="day-tag tag-d3">D3</span>`;
+        const dLabel = getDayLabel(data);
+    if (data.paxType === 'D1') tagsHtml += `<span class="day-tag tag-d1">${dLabel || 'D1'}</span>`;
+    if (data.paxType === 'D2') tagsHtml += `<span class="day-tag tag-d2">${dLabel || 'D2'}</span>`;
+    if (data.paxType === 'D3') tagsHtml += `<span class="day-tag tag-d3">${dLabel || 'D3'}</span>`;
 
     el.innerHTML += `<div class="grp-id" style="font-size:${fSize}; color:${textColor}; text-decoration:${textDeco};">${dispNum}</div><div class="info-badge ${data.textClass}">${tagsHtml}${cleanNation}${originBadgeHtml}</div>`;
 
@@ -3488,7 +3595,7 @@ function handleSeatClick(el, busNum, seatIdx, busSize) {
 
         
 
-        let mapMain = (sourceBus === 1) ? currentSeatMap1 : currentSeatMap2;
+                let mapMain = (sourceBus === 1) ? currentSeatMap1 : (sourceBus === 2) ? currentSeatMap2 : currentSeatMap3;
 
         let paxS = mapMain[sourceIdx]; let paxT = mapMain[targetIdx];
 
@@ -3614,7 +3721,7 @@ function refreshDisplay() {
 
 // =========================================
 
-function renderMessages(allGroups, seatMap1, seatMap2, isFit) {
+function renderMessages(allGroups, seatMap1, seatMap2, isFit, seatMap3 = currentSeatMap3) {
 
         const msgList = document.getElementById('msgList');
 
@@ -3662,9 +3769,12 @@ function renderMessages(allGroups, seatMap1, seatMap2, isFit) {
         let groupTextColor = (g.langContext === 'EN') ? '#3333FF' : '#333';
 
 
-        let seatStr = ""; let targetMap = (g.paxType === 'D2' || g.paxType === 'D3') ? seatMap2 : seatMap1;
+                let seatStr = "";
+        let targetMap = isD23Guest(g) ? seatMap3 : ((g.paxType === 'D2' || g.paxType === 'D3') ? seatMap2 : seatMap1);
 
-        if (g.isStay) seatStr = "STAY (No Seat)";
+        if (isD23Guest(g)) seatStr = "스키장(버스 미탑승)";
+
+        else if (g.isStay) seatStr = "STAY (No Seat)";
 
         else {
 
@@ -3675,6 +3785,7 @@ function renderMessages(allGroups, seatMap1, seatMap2, isFit) {
             seatStr = seats.sort((a,b)=>a-b).join('-');
 
         }
+
 
 
 
@@ -3725,7 +3836,18 @@ else {
                 let userPlace = (g.langContext === 'CN') ? userPlaceCN : userPlaceEN;
         let baseTemplate = (g.langContext === 'CN') ? chnTemplate : engTemplate;
 
-                if (g.paxType === 'D2' || g.paxType === 'D3') {
+                                if (isD23Guest(g)) {
+            // ==========================================================
+            // [TODO] D2/3 (맵3 스키장 체류 전용) 안내문구 작성 공간
+            // 사용 가능 변수: g.repNum(그룹번호), g.count(인원수), g.name 등
+            // ==========================================================
+            if (g.langContext === 'CN') {
+                msgText = ``; // TODO: D2/3 중국어 안내문구 입력
+            } else {
+                msgText = ``; // TODO: D2/3 영어 안내문구 입력
+            }
+
+        } else if (g.paxType === 'D2' || g.paxType === 'D3') {
             const rawOptSrc = (g.productName || "").toLowerCase();
 
             const excludedParts = [];
@@ -3969,12 +4091,10 @@ Please reply with (ok) to confirm.`;
         
 
                                             let extraTags = "";
-if (g.paxType === 'D1') extraTags += `<span class="day-tag tag-d1" style="margin-left:5px;">[D1]</span>`;
-
-        if (g.paxType === 'D2') extraTags += `<span class="day-tag tag-d2" style="margin-left:5px;">[D2]</span>`;
-
-
-                     if (g.paxType === 'D3') extraTags += `<span class="day-tag tag-d3" style="margin-left:5px;">[D3]</span>`;
+const msgDayLabel = getDayLabel(g);
+if (g.paxType === 'D1') extraTags += `<span class="day-tag tag-d1" style="margin-left:5px;">[${msgDayLabel || 'D1'}]</span>`;
+if (g.paxType === 'D2') extraTags += `<span class="day-tag tag-d2" style="margin-left:5px;">[${msgDayLabel || 'D2'}]</span>`;
+if (g.paxType === 'D3') extraTags += `<span class="day-tag tag-d3" style="margin-left:5px;">[${msgDayLabel || 'D3'}]</span>`;
 
 if (g.isZip) extraTags += `<span class="day-tag tag-zip" style="margin-left:5px;">Z</span>`;
 if (g.isHanbok) extraTags += `<span class="day-tag tag-hanbok" style="margin-left:5px;">한</span>`;
@@ -4365,9 +4485,15 @@ function manualAddGroup() {
 
 
 
-    targetGroup.count++;
+        targetGroup.count++;
 
-    
+    if (isD23Guest(targetGroup)) {
+        if (currentSeatMap3.length === 0) currentSeatMap3 = [null];
+        currentSeatMap3.push({ ...targetGroup, count: 1 });
+        toggleMap3(true);
+        refreshDisplay();
+        return;
+    }
 
     // [수정] 수동 추가 시에도 FIT 시퀀스 사용 (일반 1,2,3... 또는 버스시퀀스)
 
@@ -4433,16 +4559,24 @@ function manualDelGroup() {
     let group = msgListGroups[idx];
     let targetRepNum = group.repNum;
 
-    if (group.count > 0) {
-        group.count--; 
-        for(let i = currentSeatMap1.length - 1; i >= 1; i--) {
-            if(currentSeatMap1[i] && (String(currentSeatMap1[i].mainNum) === rawInput || currentSeatMap1[i].repNum === targetRepNum)) {
-                currentSeatMap1[i] = null; break;
+        if (group.count > 0) {
+        group.count--;
+        if (isD23Guest(group)) {
+            for(let i = currentSeatMap3.length - 1; i >= 1; i--) {
+                if(currentSeatMap3[i] && (String(currentSeatMap3[i].mainNum) === rawInput || currentSeatMap3[i].repNum === targetRepNum)) {
+                    currentSeatMap3[i] = null; break;
+                }
             }
-        }
-        for(let i = currentSeatMap2.length - 1; i >= 1; i--) {
-            if(currentSeatMap2[i] && (String(currentSeatMap2[i].mainNum) === rawInput || currentSeatMap2[i].repNum === targetRepNum)) {
-                currentSeatMap2[i] = null; break;
+        } else {
+            for(let i = currentSeatMap1.length - 1; i >= 1; i--) {
+                if(currentSeatMap1[i] && (String(currentSeatMap1[i].mainNum) === rawInput || currentSeatMap1[i].repNum === targetRepNum)) {
+                    currentSeatMap1[i] = null; break;
+                }
+            }
+            for(let i = currentSeatMap2.length - 1; i >= 1; i--) {
+                if(currentSeatMap2[i] && (String(currentSeatMap2[i].mainNum) === rawInput || currentSeatMap2[i].repNum === targetRepNum)) {
+                    currentSeatMap2[i] = null; break;
+                }
             }
         }
     }
@@ -4456,9 +4590,14 @@ function manualDelGroup() {
             for(let i = 1; i < currentSeatMap2.length; i++) {
                 if(currentSeatMap2[i] && (String(currentSeatMap2[i].mainNum) === rawInput || currentSeatMap2[i].repNum === targetRepNum)) currentSeatMap2[i] = null;
             }
+            for(let i = 1; i < currentSeatMap3.length; i++) {
+                if(currentSeatMap3[i] && (String(currentSeatMap3[i].mainNum) === rawInput || currentSeatMap3[i].repNum === targetRepNum)) currentSeatMap3[i] = null;
+            }
+            toggleMap3(currentSeatMap3.some(Boolean));
         }
     }
     refreshDisplay();
+
 }
 
 function normalizeMergedRowToTabs(line) {
@@ -4656,7 +4795,19 @@ function manualBatchAdd() {
         msgListGroups.push(grp);
         let seatedCount = 0;
 
-        if (grp.paxType === 'D2' || grp.paxType === 'D3') {
+                if (isD23Guest(grp)) {
+            if (currentSeatMap3.length === 0) currentSeatMap3 = [null];
+            toggleMap3(true);
+            for (let k = 0; k < grp.count; k++) {
+                currentSeatMap3.push({
+                    ...grp,
+                    count: 1,
+                    isBoard: (grp.memberBoardList && grp.memberBoardList[k]) ? true : false,
+                    isSki: (grp.memberSkiList && grp.memberSkiList[k]) ? true : false,
+                    isNoLesson: (grp.memberNoLessonList && grp.memberNoLessonList[k]) ? true : false
+                });
+            }
+        } else if (grp.paxType === 'D2' || grp.paxType === 'D3') {
             toggleMap2(true);
             if (!grp.isStay) {
                 for (let sNum of seatSequence) {
@@ -4728,9 +4879,10 @@ function manualBatchAdd() {
 
 
 function saveSeatMap() { 
-    localStorage.setItem(lsKey('bus_seatMap'), JSON.stringify({ map1: currentSeatMap1, map2: currentSeatMap2, groups: msgListGroups })); 
+    localStorage.setItem(lsKey('bus_seatMap'), JSON.stringify({ map1: currentSeatMap1, map2: currentSeatMap2, map3: currentSeatMap3, groups: msgListGroups })); 
     scheduleShareSync();
 }
+
 
 
 
@@ -4792,11 +4944,17 @@ function loadSeatMap() {
 
             if(data.map1 && data.map2) { 
 
-                currentSeatMap1 = data.map1; currentSeatMap2 = data.map2; msgListGroups = data.groups || []; 
+                                currentSeatMap1 = data.map1;
+                currentSeatMap2 = data.map2;
+                currentSeatMap3 = Array.isArray(data.map3) ? data.map3 : [];
+                msgListGroups = data.groups || [];
 
-                const hasReturn = msgListGroups.some(g => g.paxType === 'D2' || g.paxType === 'D3');
+                const hasReturn = msgListGroups.some(g => (g.paxType === 'D2' || g.paxType === 'D3') && !isD23Guest(g))
+                    || currentSeatMap2.some(s => s && (s.paxType === 'D2' || s.paxType === 'D3'));
+                const hasD23 = msgListGroups.some(g => isD23Guest(g)) || currentSeatMap3.some(Boolean);
 
                 toggleMap2(hasReturn);
+                toggleMap3(hasD23);
 
                 refreshDisplay(); // 통합 리프레시 호출
 
@@ -4831,17 +4989,21 @@ function clearData() {
         document.getElementById('timeGangnam').value = '07:40';
         document.getElementById('timeJamsil').value = '08:10';
         saveTimeInput();
-        currentSeatMap1 = [];
+                currentSeatMap1 = [];
 
                 currentSeatMap2 = [];
+        currentSeatMap3 = [];
         msgListGroups = [];
         priorityQueue = ['solo', 'CN'];
         selectedSeat = { busNum: 0, idx: -1 };
         document.getElementById('busGrid1').innerHTML = '';
         document.getElementById('busGrid2').innerHTML = '';
+        document.getElementById('busGrid3').innerHTML = '';
         document.getElementById('pickupSummary1').innerHTML = '준비중...';
         document.getElementById('pickupSummary2').innerHTML = '준비중...';
+        document.getElementById('pickupSummary3').innerHTML = '준비중...';
         document.getElementById('captureArea2').style.display = 'none';
+        toggleMap3(false);
         document.querySelectorAll('#msgList').forEach(el => el.innerHTML = '');
         document.getElementById('msgSection').style.display = 'none';
         document.querySelectorAll('.criteria').forEach(chk => {
@@ -5117,6 +5279,39 @@ function updatePriorityDisplay() {
 
 
 
+function updateHeader3(seatMap) {
+    let total = 0;
+    for (let i = 1; i < seatMap.length; i++) {
+        if (seatMap[i]) total++;
+    }
+
+    let rawDate = document.getElementById('dateDisplay3').innerText;
+    let dateMatch = rawDate.match(/(\d{4})-(\d{2})-(\d{2})/);
+    let dayMatch = rawDate.match(/\(([^)]+)\)/);
+    let dateStr = dateMatch
+        ? `${dateMatch[1]}년 ${parseInt(dateMatch[2], 10)}월 ${parseInt(dateMatch[3], 10)}일${dayMatch ? ' (' + dayMatch[1] + ')' : ''}`
+        : rawDate;
+
+    document.getElementById('pickupSummary3').innerHTML = `
+        <div class="sum-card">
+            <div class="sum-top resort">
+                <div class="sum-top-left">
+                    <div class="sum-date">⛷️ 스키장 (D2/3) · ${dateStr}</div>
+                </div>
+                <button class="sum-save-btn" onclick="downloadImage(3)" data-html2canvas-ignore="true">📸 저장</button>
+            </div>
+            <div class="sum-body">
+                <div class="sum-kpi-grid" style="grid-template-columns: 1fr;">
+                    <div class="sum-kpi">
+                        <div class="sum-kpi-label">총원</div>
+                        <div class="sum-kpi-val">${total}<span class="unit-sm">명</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
 function toggleMap2(hasReturnGuests) {
 
     const map2Area = document.getElementById('captureArea2');
@@ -5126,6 +5321,19 @@ function toggleMap2(hasReturnGuests) {
     else { map2Area.style.display = 'none'; }
 
 }
+
+function toggleMap3(hasD23Guests) {
+    const wrap3 = document.getElementById('captureWrapper3');
+    const map3Area = document.getElementById('captureArea3');
+    if (hasD23Guests) {
+        wrap3.style.display = 'block';
+        map3Area.style.display = 'block';
+    } else {
+        wrap3.style.display = 'none';
+        map3Area.style.display = 'none';
+    }
+}
+
 
 
 
@@ -5298,9 +5506,11 @@ window.onload = function() {
 
     const dateStr = `${today.getFullYear()}-${(today.getMonth()+1).toString().padStart(2,'0')}-${today.getDate().toString().padStart(2,'0')} (${days[today.getDay()]})`;
 
-    document.getElementById('dateDisplay1').innerText = dateStr;
+        document.getElementById('dateDisplay1').innerText = dateStr;
 
     document.getElementById('dateDisplay2').innerText = dateStr;
+
+    document.getElementById('dateDisplay3').innerText = dateStr;
 
     const yymmdd = String(today.getFullYear()).slice(2) + String(today.getMonth()+1).padStart(2,'0') + String(today.getDate()).padStart(2,'0');
 
@@ -5450,13 +5660,14 @@ function toggleGroupBoarding() {
     const newStatus = !lpTarget.currentStatus; // 반대 상태로 변경
     
     // Map 1, Map 2 전체를 뒤져서 같은 repNum(가족)을 모두 변경
-    [currentSeatMap1, currentSeatMap2].forEach(map => {
+    [currentSeatMap1, currentSeatMap2, currentSeatMap3].forEach(map => {
         map.forEach(seat => {
             if (seat && seat.repNum === targetRep) {
                 seat.isBoarded = newStatus;
             }
         });
     });
+
 
         saveSeatMap(); // 저장
     refreshDisplay(); // 화면 갱신
@@ -5526,7 +5737,7 @@ function handleNoShow() {
         const { busNum, seatIdx, repNum } = lpTarget;
         
         // 1. 현재 맵(Map1 또는 Map2)에서 해당 좌석 비우기
-        let targetMap = (busNum === 1) ? currentSeatMap1 : currentSeatMap2;
+                let targetMap = (busNum === 1) ? currentSeatMap1 : (busNum === 2) ? currentSeatMap2 : currentSeatMap3;
         targetMap[seatIdx] = null;
 
         // 2. 전체 명단 데이터(msgListGroups)에서 해당 그룹 찾기
@@ -5542,7 +5753,7 @@ function handleNoShow() {
                 msgListGroups.splice(groupIdx, 1);
                 
                 // [추가] 혹시 다른 맵에 남아있을지 모르는 같은 가족 좌석도 모두 비움
-                [currentSeatMap1, currentSeatMap2].forEach(map => {
+                [currentSeatMap1, currentSeatMap2, currentSeatMap3].forEach(map => {
                     for(let i = 0; i < map.length; i++) {
                         if(map[i] && map[i].repNum === repNum) {
                             map[i] = null;
@@ -5551,6 +5762,11 @@ function handleNoShow() {
                 });
             }
         }
+
+        if (busNum === 3) {
+            toggleMap3(currentSeatMap3.some(Boolean));
+        }
+
 
         // 3. 변경된 모든 데이터를 저장소에 반영
         saveSeatMap(); 
@@ -5580,13 +5796,14 @@ function toggleGroupNoReview() {
     const targetRep = lpTarget.repNum;
     const newStatus = !lpTarget.noReviewStatus;
     
-    [currentSeatMap1, currentSeatMap2].forEach(map => {
+    [currentSeatMap1, currentSeatMap2, currentSeatMap3].forEach(map => {
         map.forEach(seat => {
             if (seat && seat.repNum === targetRep) {
                 seat.isNoReview = newStatus;
             }
         });
     });
+
 
     saveSeatMap();
     refreshDisplay();
@@ -6014,9 +6231,10 @@ function buildSharePayload(expiresAtValue) {
         room: currentActiveRoom,
         createdAt: Date.now(),
         expiresAt: expiresAtValue || (Date.now() + SHARE_TTL_MS),
-        dateDisplay1: document.getElementById('dateDisplay1').innerText || '',
+                dateDisplay1: document.getElementById('dateDisplay1').innerText || '',
         dateDisplay2: document.getElementById('dateDisplay2').innerText || '',
-        busNumber: document.getElementById('busNumberInput').value || '',
+        dateDisplay3: document.getElementById('dateDisplay3').innerText || '',
+       busNumber: document.getElementById('busNumberInput').value || '',
         busSize: busSize,
         isFit: isFit,
         times: {
@@ -6026,8 +6244,9 @@ function buildSharePayload(expiresAtValue) {
             g: document.getElementById('timeGangnam').value || '07:40',
             j: document.getElementById('timeJamsil').value || '08:10'
         },
-        map1: currentSeatMap1 || [],
+                map1: currentSeatMap1 || [],
         map2: currentSeatMap2 || [],
+        map3: currentSeatMap3 || [],
         groups: msgListGroups || [],
         bikeGroups: bikeGroups || [],
         showRailbike: document.getElementById('railbikePanel').style.display !== 'none',
@@ -6108,8 +6327,9 @@ function scheduleShareSync() {
             delete copy.name;
             return copy;
         };
-        monitorPayload.map1 = (monitorPayload.map1 || []).map(stripPii);
+                monitorPayload.map1 = (monitorPayload.map1 || []).map(stripPii);
         monitorPayload.map2 = (monitorPayload.map2 || []).map(stripPii);
+        monitorPayload.map3 = (monitorPayload.map3 || []).map(stripPii);
         monitorPayload.groups = (monitorPayload.groups || []).map(stripPii);
 
         monitorPayload.deviceId = deviceId;
@@ -6170,9 +6390,10 @@ function renderShareSnapshot(data) {
     }
 
     currentActiveRoom = data.room || 'shared';
-    if (data.dateDisplay1) document.getElementById('dateDisplay1').innerText = data.dateDisplay1;
+        if (data.dateDisplay1) document.getElementById('dateDisplay1').innerText = data.dateDisplay1;
     if (data.dateDisplay2) document.getElementById('dateDisplay2').innerText = data.dateDisplay2;
-    document.getElementById('busNumberInput').value = data.busNumber || '';
+    if (data.dateDisplay3) document.getElementById('dateDisplay3').innerText = data.dateDisplay3;
+  document.getElementById('busNumberInput').value = data.busNumber || '';
 
     if (data.times) {
         document.getElementById('timeHongdae').value = data.times.h || '06:40';
@@ -6186,13 +6407,17 @@ function renderShareSnapshot(data) {
         localStorage.setItem(lsKey('bus_msgStatus'), JSON.stringify(data.msgStatus));
     }
 
-    currentSeatMap1 = Array.isArray(data.map1) ? data.map1 : [];
+        currentSeatMap1 = Array.isArray(data.map1) ? data.map1 : [];
     currentSeatMap2 = Array.isArray(data.map2) ? data.map2 : [];
+    currentSeatMap3 = Array.isArray(data.map3) ? data.map3 : [];
     msgListGroups = Array.isArray(data.groups) ? data.groups : [];
     bikeGroups = Array.isArray(data.bikeGroups) ? data.bikeGroups : [];
 
-    const hasReturn = msgListGroups.some(g => g && (g.paxType === 'D2' || g.paxType === 'D3'));
+    const hasReturn = msgListGroups.some(g => g && (g.paxType === 'D2' || g.paxType === 'D3') && !isD23Guest(g))
+        || currentSeatMap2.some(s => s && (s.paxType === 'D2' || s.paxType === 'D3'));
+    const hasD23 = msgListGroups.some(g => g && isD23Guest(g)) || currentSeatMap3.some(Boolean);
     toggleMap2(hasReturn);
+    toggleMap3(hasD23);
 
         const busSize = data.isFit ? Math.max(currentSeatMap1.length - 1, 1) : (parseInt(data.busSize, 10) || 44);
     redrawAll(busSize, !!data.isFit);
