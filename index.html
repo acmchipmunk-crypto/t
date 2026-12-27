@@ -545,7 +545,7 @@
 
   .msg-seats { font-size: 14px; font-weight: bold; color: #d32f2f; margin-top: 4px; }
 
-    .msg-memo-input { width: 100%; height: 45px; margin-top: 4px; border: 2px solid #d3d3d3; border-radius: 6px; font-weight: bold; font-size: 14px; padding: 6px; background: #fafafa; box-sizing: border-box; resize: vertical; }
+        .msg-memo-input { width: 100%; min-height: 45px; height: 45px; margin-top: 4px; border: 2px solid #d3d3d3; border-radius: 6px; font-weight: bold; font-size: 21px; line-height: 1.35; padding: 6px; background: #fafafa; box-sizing: border-box; resize: vertical; }
 
     
     .btn-copy-inline { cursor: pointer; font-size: 16px; margin-left: 4px; filter: grayscale(100%); transition: transform 0.1s; display: inline-block; vertical-align: middle; }
@@ -3616,12 +3616,12 @@ function refreshDisplay() {
 
 function renderMessages(allGroups, seatMap1, seatMap2, isFit) {
 
-    const msgList = document.getElementById('msgList');
+        const msgList = document.getElementById('msgList');
 
     const section = document.getElementById('msgSection');
 
+    if (memoResizeObserver) memoResizeObserver.disconnect();
     msgList.innerHTML = ''; section.style.display = 'block';
-
     
 
         const statusData = JSON.parse(localStorage.getItem(lsKey('bus_msgStatus')) || '{}');
@@ -3954,9 +3954,10 @@ Please reply with (ok) to confirm.`;
 
                                         let isContacted = statusData[gid]?.contacted || false;
         let isConnected = statusData[gid]?.connected || false;
-        let memoText = statusData[gid]?.memoEdited
+                let memoText = statusData[gid]?.memoEdited
             ? (statusData[gid].memo || "")
             : (statusData[gid]?.memo || g.note || "");
+        let savedMemoHeight = Number(statusData[gid]?.memoHeight || 0);
         let lunchMemoText = statusData[gid]?.lunchMemo || "";
 
         
@@ -4102,13 +4103,24 @@ if (g.isJam) extraTags += `<span class="day-tag tag-jam" style="margin-left:5px;
     </div>
 
 
-    <textarea class="msg-memo-input" placeholder="메모 (자동 입력 및 수정 가능)" oninput="updateMsgStatus('${gid}', 'memo', null, this.value)">${memoText}</textarea>
+        <textarea class="msg-memo-input" data-gid="${gid}" placeholder="메모 (자동 입력 및 수정 가능)" oninput="updateMsgStatus('${gid}', 'memo', null, this.value); autoResizeMemo(this, '${gid}')">${memoText}</textarea>
     <div class="hidden-msg">${msgText}</div>
     ${optionHtml}
 `;
 
 
         msgList.appendChild(card);
+
+        const memoEl = card.querySelector('.msg-memo-input');
+        if (memoEl) {
+            if (savedMemoHeight > 0) {
+                memoEl.style.height = savedMemoHeight + 'px';
+                memoEl.dataset.lastStyleHeight = memoEl.style.height;
+            } else {
+                autoResizeMemo(memoEl, gid);
+            }
+            observeMemoResize(memoEl, gid);
+        }
 
     });
 
@@ -4220,7 +4232,8 @@ function updateMsgStatus(gid, type, checked, memo) {
         statusData[gid].memo = memo;
         statusData[gid].memoEdited = true;
     }
-    if(type === 'lunchMemo' && memo !== null) statusData[gid].lunchMemo = memo;
+        if(type === 'lunchMemo' && memo !== null) statusData[gid].lunchMemo = memo;
+    if(type === 'memoHeight' && memo !== null) statusData[gid].memoHeight = memo;
         localStorage.setItem(lsKey('bus_msgStatus'), JSON.stringify(statusData));
 
         if(type === 'connected') {
@@ -4235,6 +4248,61 @@ function updateMsgStatus(gid, type, checked, memo) {
     }
     scheduleShareSync();
 }
+
+let memoResizeObserver = null;
+let memoHeightSaveTimers = {};
+
+function autoResizeMemo(el, gid) {
+    if (!el) return;
+    const statusData = JSON.parse(localStorage.getItem(lsKey('bus_msgStatus')) || '{}');
+    const savedHeight = Number(statusData[gid]?.memoHeight || 0);
+    const borderH = el.offsetHeight - el.clientHeight;
+    const extraBorder = borderH > 0 ? borderH : 4;
+
+    if (savedHeight > 0) {
+        const neededH = el.scrollHeight + extraBorder;
+        const targetH = Math.max(savedHeight, neededH);
+        el.style.height = targetH + 'px';
+        el.dataset.lastStyleHeight = el.style.height;
+        if (!isReadOnlyShareMode && neededH > savedHeight) {
+            updateMsgStatus(gid, 'memoHeight', null, Math.round(targetH));
+        }
+    } else {
+        const prevScrollY = window.scrollY;
+        el.style.height = 'auto';
+        const targetH = Math.max(45, el.scrollHeight + extraBorder);
+        el.style.height = targetH + 'px';
+        el.dataset.lastStyleHeight = el.style.height;
+        if (window.scrollY !== prevScrollY) window.scrollTo(0, prevScrollY);
+    }
+}
+
+function observeMemoResize(el, gid) {
+    if (typeof ResizeObserver === 'undefined' || !el) return;
+    if (!memoResizeObserver) {
+        memoResizeObserver = new ResizeObserver((entries) => {
+            if (isReadOnlyShareMode) return;
+            entries.forEach((entry) => {
+                const target = entry.target;
+                const currentStyleH = target.style.height;
+                if (!currentStyleH || currentStyleH === target.dataset.lastStyleHeight) return;
+
+                const targetGid = target.dataset.gid;
+                if (!targetGid) return;
+
+                const newH = Math.max(45, Math.round(target.offsetHeight));
+                target.dataset.lastStyleHeight = currentStyleH;
+
+                clearTimeout(memoHeightSaveTimers[targetGid]);
+                memoHeightSaveTimers[targetGid] = setTimeout(() => {
+                    updateMsgStatus(targetGid, 'memoHeight', null, newH);
+                }, 150);
+            });
+        });
+    }
+    memoResizeObserver.observe(el);
+}
+
 
 
 
