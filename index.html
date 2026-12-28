@@ -5397,17 +5397,15 @@ function downloadVCard() {
 
         
 
-                let locChar = '기'; 
+                        const loc = g.location || '';
+        let locChar = '기';
 
-        if (g.location.includes('홍대')) locChar = '홍';
-
-        else if (g.location.includes('명동')) locChar = '명';
-
-        else if (g.location.includes('동대문')) locChar = '동';
-
-        else if (g.location.includes('강남')) locChar = '강';
-
-        else if (g.location.includes('잠실')) locChar = '잠';
+        if (g.paxType === 'D2' || g.paxType === 'D3' || isD23Guest(g) || loc.includes('스키장') || loc.toLowerCase().includes('resort')) locChar = '스키장';
+        else if (loc.includes('홍대')) locChar = '홍';
+        else if (loc.includes('명동')) locChar = '명';
+        else if (loc.includes('동대문')) locChar = '동';
+        else if (loc.includes('강남')) locChar = '강';
+        else if (loc.includes('잠실')) locChar = '잠';
 
 
         let finalName = `${dateCode}(${g.mainNum}${locChar})`;
