@@ -400,6 +400,11 @@
   .sum-ski-card.nolesson { background: #FFF9C4; border-color: #FBC02D; color: #92400E; }
   .sum-ski-card.day23    { background: #F3E8FF; border-color: #C084FC; color: #6B21A8; }
   .sum-ski-card.zero     { background: #F8FAFC; border-color: #E2E8F0; color: #94A3B8; opacity: 0.72; }
+  .sum-ski-grid.cols-3   { grid-template-columns: repeat(3, 1fr); }
+  .sum-ski-grid.lift-row { margin-top: -2px; }
+  .sum-ski-card.lift     { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8; }
+  .sum-ski-card.moving   { background: #FFF9C4; border-color: #FBC02D; color: #92400E; }
+  .sum-ski-card.nolift   { background: #F1F5F9; border-color: #94A3B8; color: #334155; }
   .sum-ski-label {
       font-size: 10px;
       font-weight: 800;
@@ -2571,8 +2576,8 @@ else {
     }
 
     
-    let isMoving = (line.includes('무빙') && !line.includes('리프트'));
-    let isChair = (productName.includes('리프트') && !productName.includes('관광'));
+        let isChair = (productName.includes('리프트') && !productName.includes('관광'));
+    let isMoving = (!isChair && line.includes('무빙') && !line.includes('리프트'));
 
      let isSightseeing = (line.includes('관광'));
     let isSled = (line.includes('스노우힐'));
@@ -2830,8 +2835,9 @@ function createGroupsFromEntries(entries) {
             memberBestList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isBest)),
             isMoving: currentGroupMembers.some(m => m.isMoving),
 
-            memberMovingList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isMoving)),
+                        memberMovingList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isMoving)),
             isChair: currentGroupMembers.some(m => m.isChair),
+            memberChairList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isChair)),
             memberChairCount: currentGroupMembers.reduce((sum, m) => sum + (m.isChair ? m.count : 0), 0),
             isMovingCount: currentGroupMembers.reduce((sum, m) => sum + (m.isMoving ? m.count : 0), 0),
                         isSightseeingCount: currentGroupMembers.reduce((sum, m) => sum + (m.isSightseeing ? m.count : 0), 0),
@@ -3048,7 +3054,8 @@ function runAI() {
                 let individualFull = (grp.memberFullList && grp.memberFullList[i]) ? true : false;
                 let individualBest = (grp.memberBestList && grp.memberBestList[i]) ? true : false;
 
-                let individualMoving = (grp.memberMovingList && grp.memberMovingList[i]) ? true : false;
+                                let individualChair = (grp.memberChairList && grp.memberChairList[i]) ? true : false;
+                let individualMoving = (!individualChair && grp.memberMovingList && grp.memberMovingList[i]) ? true : false;
 
 
                 let individualShuttle = (grp.memberShuttleList && grp.memberShuttleList[i]) ? true : false;
@@ -3072,6 +3079,7 @@ function runAI() {
                     isFull: individualFull,
                     isBest: individualBest,
 
+                                        isChair: individualChair,
                     isMoving: individualMoving, 
 
 
@@ -4826,17 +4834,20 @@ function manualBatchAdd() {
         } else {
             for (let sNum of seatSequence) {
                 if (seatedCount >= grp.count) break;
-                if (currentSeatMap1[sNum] === null) {
+                                if (currentSeatMap1[sNum] === null) {
+                    let individualChair = (grp.memberChairList && grp.memberChairList[seatedCount]) ? true : false;
+                    let individualMoving = (!individualChair && grp.memberMovingList && grp.memberMovingList[seatedCount]) ? true : false;
                     let seatObj = {
                         ...grp,
                         isBoard: (grp.memberBoardList && grp.memberBoardList[seatedCount]) ? true : false,
                         isSki: (grp.memberSkiList && grp.memberSkiList[seatedCount]) ? true : false,
                         isNoLesson: (grp.memberNoLessonList && grp.memberNoLessonList[seatedCount]) ? true : false,
-                                                isHot: (grp.memberHotList && grp.memberHotList[seatedCount]) ? true : false,
+                        isHot: (grp.memberHotList && grp.memberHotList[seatedCount]) ? true : false,
                         isFull: (grp.memberFullList && grp.memberFullList[seatedCount]) ? true : false,
                         isBest: (grp.memberBestList && grp.memberBestList[seatedCount]) ? true : false,
-                       isMoving: (grp.memberMovingList && grp.memberMovingList[seatedCount]) ? true : false,
-                        isShuttle: (grp.memberShuttleList && grp.memberShuttleList[seatedCount]) ? true : false,
+                        isChair: individualChair,
+                        isMoving: individualMoving,
+                       isShuttle: (grp.memberShuttleList && grp.memberShuttleList[seatedCount]) ? true : false,
                         isSled: (grp.memberSledList && grp.memberSledList[seatedCount]) ? true : false,
                         isSightseeing: (grp.memberSightseeingList && grp.memberSightseeingList[seatedCount]) ? true : false,
                         isZip: (grp.memberZipList && grp.memberZipList[seatedCount]) ? true : false,
@@ -5026,8 +5037,10 @@ function clearData() {
 function updateHeader1(seatMap) {
     let counts = { '홍대':0, '명동':0, '동대문':0, '강남':0, '잠실':0, '현장':0, '기타':0 };
     let boarded = { '홍대':0, '명동':0, '동대문':0, '강남':0, '잠실':0, '현장':0, '기타':0 };
-        let lang = { 'EN':0, 'CN':0 };
+            let lang = { 'EN':0, 'CN':0 };
     let skiStats = { enSki: 0, cnSki: 0, enBoard: 0, cnBoard: 0 };
+    let liftStats = { lift: 0, moving: 0, noLift: 0 };
+    let isSkiTourDay = false;
     let total = 0;
     let teamSet = new Set();
 
@@ -5035,6 +5048,19 @@ function updateHeader1(seatMap) {
         let seat = seatMap[i];
         if (!seat) continue;
         total++;
+
+        // 스키투어 여부 판별 (스키/보드 인원 없는 리프트·셔틀 전용 스키투어 날 포함)
+        if (seat.isSkiTour || seat.isSki || seat.isBoard) {
+            isSkiTourDay = true;
+        }
+        // 중복 시 리프트 우선, 나머지 전체는 노리프트 (리프트 + 무빙워크 + 노리프트 = 총원)
+        if (seat.isChair) {
+            liftStats.lift++;
+        } else if (seat.isMoving) {
+            liftStats.moving++;
+        } else {
+            liftStats.noLift++;
+        }
         let loc = seat.location || '';
 
         let isHong = loc.includes('홍대');
@@ -5085,6 +5111,24 @@ function updateHeader1(seatMap) {
             </div>
         </div>
     ` : '';
+
+    let liftGridHtml = isSkiTourDay ? `
+        <div class="sum-ski-grid cols-3${hasSkiOrBoard ? ' lift-row' : ''}">
+            <div class="sum-ski-card ${liftStats.lift ? 'lift' : 'zero'}">
+                <div class="sum-ski-label">리프트</div>
+                <div class="sum-ski-val">${liftStats.lift}<span class="unit-sm">명</span></div>
+            </div>
+            <div class="sum-ski-card ${liftStats.moving ? 'moving' : 'zero'}">
+                <div class="sum-ski-label">무빙워크</div>
+                <div class="sum-ski-val">${liftStats.moving}<span class="unit-sm">명</span></div>
+            </div>
+            <div class="sum-ski-card ${liftStats.noLift ? 'nolift' : 'zero'}">
+                <div class="sum-ski-label">노리프트</div>
+                <div class="sum-ski-val">${liftStats.noLift}<span class="unit-sm">명</span></div>
+            </div>
+        </div>
+    ` : '';
+
 
 
     let busNo = document.getElementById('busNumberInput').value || "";
@@ -5183,7 +5227,8 @@ function updateHeader1(seatMap) {
                         <div class="sum-kpi-val cn">${lang['CN']}<span class="unit-sm">명</span></div>
                     </div>
                 </div>
-                ${skiGridHtml}
+                                ${skiGridHtml}
+                ${liftGridHtml}
                 <div class="sum-time-box">${timeRowsHtml}</div>
                 <div class="sum-stop-header">
                     <span>지점별 현황</span>
