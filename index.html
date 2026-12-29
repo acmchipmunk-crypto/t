@@ -505,7 +505,8 @@
 /* 수정 코드 */
 .tag-hot { background-color: #ff3d00; border: 1px solid white; font-weight:900; color: black; }
 .tag-full { background-color: #ff3d00; border: 1px solid white; font-weight:900; color: #FFEB3B; }
-.tag-moving { background-color: #fbc02d; border: 1px solid white; font-weight:900; color: black; }
+.tag-moving { background-color: #fbc02d; border: 1.5px solid #000000; font-weight:900; color: black; font-size: 12px; padding: 2px 5px; }
+.seat .tag-moving { font-size: 10.5px; padding: 1.5px 3px; }
 .tag-shuttle { background-color: #8e8ebf; border: 1px solid white; font-weight:900; color: black; }
 .tag-sled { background-color: #81d4fa; border: 1px solid white; font-weight:900; color: black; }
 .tag-sight { background-color: #a5d6a7; border: 1px solid white; font-weight:900; color: black; }
@@ -938,11 +939,10 @@
     border: 3px dashed #c05252 !important;
 }
 
-/* [수정] 후기 안씀: 카드 배경색과 대비되는 5px 라운드 테두리 효과 */
 .seat.no-review {
-    border: 5px solid #FF0055 !important;
-    border-radius: 10px !important;
-    box-shadow: 0 0 10px rgba(255, 0, 85, 0.4) !important;
+    border: 5px solid transparent !important;
+    border-image: repeating-linear-gradient(45deg, #000000 0, #000000 6px, #FFD700 6px, #FFD700 12px) 1 !important;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.35) !important;
 }
 
 
@@ -1342,8 +1342,9 @@
         와츠앱 열기
     </button>
     <button id="btnToggleNoReview" class="lp-btn" style="border: none; font-weight: 900;" onclick="toggleGroupNoReview()">
-        후기 안씀
+        무빙업
     </button>
+
 </div>
 
 
@@ -5054,13 +5055,14 @@ function updateHeader1(seatMap) {
             isSkiTourDay = true;
         }
         // 중복 시 리프트 우선, 나머지 전체는 노리프트 (리프트 + 무빙워크 + 노리프트 = 총원)
-        if (seat.isChair) {
+        if (seat.isChair || seat.isNoReview) {
             liftStats.lift++;
         } else if (seat.isMoving) {
             liftStats.moving++;
         } else {
             liftStats.noLift++;
         }
+
         let loc = seat.location || '';
 
         let isHong = loc.includes('홍대');
@@ -5661,20 +5663,21 @@ function openLongPopup(el, data, busNum) {
         btn.classList.remove('cancel-mode');
     }
 
-    const btnNoReview = document.getElementById('btnToggleNoReview');
+        const btnNoReview = document.getElementById('btnToggleNoReview');
     if (btnNoReview) {
         if (lpTarget.noReviewStatus) {
-            btnNoReview.innerText = "후기 안씀 취소";
+            btnNoReview.innerText = "무빙업 취소";
             btnNoReview.style.background = "#757575";
             btnNoReview.style.color = "white";
             btnNoReview.style.textShadow = "none";
         } else {
-            btnNoReview.innerText = "후기 안씀";
+            btnNoReview.innerText = "무빙업";
             btnNoReview.style.background = "repeating-linear-gradient(45deg, #000, #000 10px, #FFD700 10px, #FFD700 20px)";
             btnNoReview.style.color = "white";
             btnNoReview.style.textShadow = "1px 1px 2px black";
         }
     }
+
 
     const rect = el.getBoundingClientRect();
 
@@ -5835,23 +5838,37 @@ function openGuestWhatsApp() {
 function toggleGroupNoReview() {
     if (!lpTarget) return;
     
-    const targetRep = lpTarget.repNum;
-    const newStatus = !lpTarget.noReviewStatus;
-    
-    [currentSeatMap1, currentSeatMap2, currentSeatMap3].forEach(map => {
-        map.forEach(seat => {
-            if (seat && seat.repNum === targetRep) {
-                seat.isNoReview = newStatus;
-            }
-        });
-    });
+    const { busNum, seatIdx, repNum, noReviewStatus } = lpTarget;
+    const targetMap = (busNum === 1) ? currentSeatMap1 : (busNum === 2) ? currentSeatMap2 : currentSeatMap3;
+    const seat = targetMap[seatIdx];
+    if (!seat) return;
 
+    const newStatus = !noReviewStatus;
+    seat.isNoReview = newStatus;
+
+    let group = msgListGroups.find(g => g.repNum === repNum);
+    if (group) {
+        if (newStatus) {
+            if (!seat.isChair) {
+                group.memberChairCount = (group.memberChairCount || 0) + 1;
+            }
+            if (seat.isMoving) {
+                group.isMovingCount = Math.max(0, (group.isMovingCount || 0) - 1);
+            }
+        } else {
+            if (!seat.isChair) {
+                group.memberChairCount = Math.max(0, (group.memberChairCount || 0) - 1);
+            }
+            if (seat.isMoving) {
+                group.isMovingCount = (group.isMovingCount || 0) + 1;
+            }
+        }
+    }
 
     saveSeatMap();
     refreshDisplay();
     closeLongPopup();
 }
-// 이 줄 위에 넣으세요
 
  function checkRailbikeMode(raw) {
 
