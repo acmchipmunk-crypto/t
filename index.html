@@ -516,6 +516,8 @@
 
 .tag-bike { background-color: #FFEB33; border: 1px solid white; font-weight:900; color: black; }
 .tag-jam { background-color: #FF4081; border: 1px solid white; font-weight:900; color: white; }
+/* [추가] 카페(Stone Creek) 옵션 태그 - 진한 갈색 배경 + 흰 글자 */
+.tag-cafe { background-color: #4E342E; border: 1px solid white; font-weight:900; color: white; }
 
 .tag-bike { background-color: #FFEB33; border: 1px solid white; font-weight:900; color: black; }
 
@@ -1457,7 +1459,8 @@
             <span class="day-tag tag-zip">Z</span> 짚라인 &nbsp;
             <span class="day-tag tag-hanbok">한</span> 한복체험 &nbsp;
             <span class="day-tag tag-bike">지</span> 지정바이크 &nbsp;
-            <span class="day-tag tag-jam">쨈</span> 딸기잼체험 &nbsp;<br>
+            <span class="day-tag tag-jam">쨈</span> 딸기잼체험 &nbsp;
+            <span class="day-tag tag-cafe">까</span> 카페(Stone Creek) &nbsp;<br>
 
             <span class="day-tag tag-d1">D1/2</span> <span class="day-tag tag-d1">D1/3</span> 1일차(파랑) &nbsp;
              <span class="day-tag tag-d2">D2/2</span> 2일차(빨강) &nbsp;
@@ -2650,6 +2653,8 @@ else {
 
         let isBike = (line.includes('지정바이크'));
     let isJam = (line.includes('딸기잼'));
+    // 상품명에 Stone Creek / 스톤 그릭 / 스톤 크릭 포함 시 카페(까) 옵션 판별
+    let isCafe = /stone\s*creek|스톤\s*[그크]릭/i.test(productName || "");
     let isNami = line.includes('남이섬') || lineLower.includes('nami') || globalTitle.includes('남이섬') || globalTitle.includes('nami');
     let isAlpaca = line.includes('알파카') || lineLower.includes('alpaca') || globalTitle.includes('알파카') || globalTitle.includes('alpaca');
     let isPetite = line.includes('쁘띠') || lineLower.includes('petite') || globalTitle.includes('쁘띠') || globalTitle.includes('petite');
@@ -2706,7 +2711,8 @@ else {
       country: parsedInfo.country, langContext: langContext, gender: gender, appType: appType, messenger: parsedInfo.messenger, isGrouped: false,
                                                             paxType: paxType, dayLabel: dayLabel, isStay: isStay, isBoard: isBoard, isSki: isSki, skiCount: skiCount, boardCount: boardCount, isNoLesson: isNoLesson,
 
-                                                                                          isSancheoneo: !isSkiTour, isHot: isHot, isFull: isFull, isMoving: isMoving, isChair: isChair, isSightseeing: isSightseeing, isSled: isSled, isShuttle: isShuttle, isBest: isBest, isZip: isZip, zipCount: zipCount, isHanbok: isHanbok, hanbokCount: hanbokCount, isBike: isBike, isJam: isJam, isNami: isNami, isAlpaca: isAlpaca,
+                                                                                          isSancheoneo: !isSkiTour, isHot: isHot, isFull: isFull, isMoving: isMoving, isChair: isChair, isSightseeing: isSightseeing, isSled: isSled, isShuttle: isShuttle, isBest: isBest, isZip: isZip, zipCount: zipCount, isHanbok: isHanbok, hanbokCount: hanbokCount, isBike: isBike, isJam: isJam, isCafe: isCafe, isNami: isNami, isAlpaca: isAlpaca,
+
 
  isPetite: isPetite, isItalian: isItalian, isGarden: isGarden, email: emailAddr,
 
@@ -2897,8 +2903,10 @@ function createGroupsFromEntries(entries) {
             }),
                         isBike: currentGroupMembers.some(m => m.isBike),
             memberBikeList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isBike)),
-            isJam: currentGroupMembers.some(m => m.isJam),
+                        isJam: currentGroupMembers.some(m => m.isJam),
             memberJamList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isJam)),
+            isCafe: currentGroupMembers.some(m => m.isCafe),
+            memberCafeList: currentGroupMembers.flatMap(m => Array(m.count).fill(m.isCafe)),
             isNami: currentGroupMembers.some(m => m.isNami),
             isAlpaca: currentGroupMembers.some(m => m.isAlpaca),
             isPetite: currentGroupMembers.some(m => m.isPetite),
@@ -3095,7 +3103,8 @@ function runAI() {
                                 let individualZip = (grp.memberZipList && grp.memberZipList[i]) ? true : false;
                                 let individualHanbok = (grp.memberHanbokList && grp.memberHanbokList[i]) ? true : false;
                 let individualBike = (grp.memberBikeList && grp.memberBikeList[i]) ? true : false;
-                let individualJam = (grp.memberJamList && grp.memberJamList[i]) ? true : false;
+                                let individualJam = (grp.memberJamList && grp.memberJamList[i]) ? true : false;
+                let individualCafe = (grp.memberCafeList && grp.memberCafeList[i]) ? true : false;
 
 
 
@@ -3119,8 +3128,9 @@ function runAI() {
                                         isSightseeing: individualSight,
                     isZip: individualZip,
                     isHanbok: individualHanbok,
-                    isBike: individualBike,
-                    isJam: individualJam
+                                        isBike: individualBike,
+                    isJam: individualJam,
+                    isCafe: individualCafe
                 }; 
 
 
@@ -3601,6 +3611,7 @@ if (data.isZip) tagsHtml += `<span class="day-tag tag-zip">Z</span>`;
 if (data.isHanbok) tagsHtml += `<span class="day-tag tag-hanbok">한</span>`;
 if (data.isBike) tagsHtml += `<span class="day-tag tag-bike">지</span>`;
 if (data.isJam) tagsHtml += `<span class="day-tag tag-jam">쨈</span>`;
+if (data.isCafe) tagsHtml += `<span class="day-tag tag-cafe">까</span>`;
 
 
         const dLabel = getDayLabel(data);
@@ -4138,6 +4149,7 @@ if (g.isZip) extraTags += `<span class="day-tag tag-zip" style="margin-left:5px;
 if (g.isHanbok) extraTags += `<span class="day-tag tag-hanbok" style="margin-left:5px;">한</span>`;
 if (g.isBike) extraTags += `<span class="day-tag tag-bike" style="margin-left:5px;">지</span>`;
 if (g.isJam) extraTags += `<span class="day-tag tag-jam" style="margin-left:5px;">쨈</span>`;
+if (g.isCafe) extraTags += `<span class="day-tag tag-cafe" style="margin-left:5px;">까</span>`;
 
         
 
@@ -4883,8 +4895,9 @@ function manualBatchAdd() {
                         isSightseeing: (grp.memberSightseeingList && grp.memberSightseeingList[seatedCount]) ? true : false,
                         isZip: (grp.memberZipList && grp.memberZipList[seatedCount]) ? true : false,
                         isHanbok: (grp.memberHanbokList && grp.memberHanbokList[seatedCount]) ? true : false,
-                        isBike: (grp.memberBikeList && grp.memberBikeList[seatedCount]) ? true : false,
-                        isJam: (grp.memberJamList && grp.memberJamList[seatedCount]) ? true : false
+                                                isBike: (grp.memberBikeList && grp.memberBikeList[seatedCount]) ? true : false,
+                        isJam: (grp.memberJamList && grp.memberJamList[seatedCount]) ? true : false,
+                        isCafe: (grp.memberCafeList && grp.memberCafeList[seatedCount]) ? true : false
                     };
                     currentSeatMap1[sNum] = seatObj;
 
