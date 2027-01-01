@@ -3047,12 +3047,13 @@ function runAI() {
 
         let totalGoing = msgListGroups.filter(g => g.paxType === 'General' || g.paxType === 'D1').reduce((sum, g) => sum + g.count, 0);
 
-    let currentSizeVal = document.querySelector('input[name="busSize"]:checked').value;
-    if (totalGoing <= 15) {
+        let currentSizeVal = document.querySelector('input[name="busSize"]:checked').value;
+    if (totalGoing <= 10) {
         document.querySelector('input[name="busSize"][value="FIT"]').checked = true;
     } else if (currentSizeVal === 'FIT') {
         document.querySelector('input[name="busSize"][value="44"]').checked = true;
     }
+
 
     let rawSizeVal = document.querySelector('input[name="busSize"]:checked').value;
 
