@@ -4106,6 +4106,13 @@ Please reply with (ok) to confirm.`;
 
 
 
+                if (/오크\s*[밸벨]리|oak\s*valley/i.test(g.productName || "")) {
+            const oakDiscountMsg = (g.langContext === 'CN')
+                ? "餐廳 9折優惠!\nhttps://youtu.be/9QHmJ8uRBF8?si=ThpQNrrSV7z9Tbqn"
+                : "Restaurant 10% off!\nhttps://youtu.be/9QHmJ8uRBF8?si=ThpQNrrSV7z9Tbqn";
+            msgText = (msgText.trimEnd() ? msgText.trimEnd() + "\n\n" : "") + oakDiscountMsg;
+        }
+
         let waNumber = g.phone; 
 
 
