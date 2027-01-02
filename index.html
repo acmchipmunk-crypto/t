@@ -2616,7 +2616,8 @@ else {
      let isSightseeing = (line.includes('관광'));
     let isSled = (line.includes('스노우힐'));
     let isShuttle = (line.includes('셔틀'));
-  let isBest = (line.includes('BEST'));
+    let prodForBest = pLower.replace(/관광\s*(?:용\s*)?리프트|sightseeing\s*lift|노\s*리프트|(?:리프트|무빙(?:워크)?)\s*(?:미포함|불포함|제외)|\bno\s*(?:lift|moving)/g, '');
+  let isBest = /ski|board|스키|스노[우]?\s*보드/.test(pLower) && !/리프트|\blift\b|무빙|\bmoving/.test(prodForBest);
         let isZip = false;
     let zipCount = 0;
     let zipMatch = line.match(/Zipwire\s*X\s*(\d+)/i);
